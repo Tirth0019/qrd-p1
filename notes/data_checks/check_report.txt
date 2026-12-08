@@ -1,0 +1,92 @@
+Base folder: C:\Users\user\Quant_data
+
+== A. Option data BNF ==
+files: 277391, total 3.92 GB
+extensions: {'parquet': 277389, 'txt': 1, 'json': 1}
+top-level entries (by file count): [('year=2025', 56969), ('year=2022', 48005), ('year=2026', 46641), ('year=2024', 43114), ('year=2021', 42295), ('year=2023', 40365), ('AUDIT_REPORT.txt', 1), ('manifest.json', 1)]
+dates in paths: 1432 distinct, 2021-01-01 -> 2026-10-13
+name hints: NIFTY-only 0, BANKNIFTY 275957, CE 133693, PE 142264
+futures/spot-like files: 1432; examples: ['year=2021\\month=01\\day=01\\spot.parquet', 'year=2021\\month=01\\day=04\\spot.parquet', 'year=2021\\month=01\\day=05\\spot.parquet', 'year=2021\\month=01\\day=06\\spot.parquet', 'year=2021\\month=01\\day=07\\spot.parquet', 'year=2021\\month=01\\day=08\\spot.parquet']
+first paths: ['AUDIT_REPORT.txt', 'manifest.json', 'year=2021\\month=01\\day=01\\BANKNIFTY28JAN2121000CE_NFO.parquet', 'year=2021\\month=01\\day=01\\BANKNIFTY28JAN2121000PE_NFO.parquet', 'year=2021\\month=01\\day=01\\BANKNIFTY28JAN2122000CE_NFO.parquet']
+last paths:  ['year=2026\\month=10\\day=13\\BANKNIFTY27OCT2665000CE_NFO.parquet', 'year=2026\\month=10\\day=13\\BANKNIFTY27OCT2665000PE_NFO.parquet', 'year=2026\\month=10\\day=13\\BANKNIFTY27OCT2665500CE_NFO.parquet', 'year=2026\\month=10\\day=13\\BANKNIFTY27OCT2665500PE_NFO.parquet', 'year=2026\\month=10\\day=13\\spot.parquet']
+-- year=2026\month=10\day=13\spot.parquet: shape (375, 11)
+   columns: ['Ticker', 'timestamp', 'open', 'high', 'low', 'close', 'LTP_open', 'LTP_high', 'LTP_low', 'LTP_close', 'LTP']
+   time: 2026-10-13 09:15:00 -> 2026-10-13 15:29:00, median step 0 days 00:01:00, days 1
+   Ticker: 1 distinct, e.g. ['BANKNIFTY-I.NFO']
+            Ticker           timestamp       open       high        low      close   LTP_open   LTP_high    LTP_low  LTP_close        LTP
+0  BANKNIFTY-I.NFO 2026-10-13 09:15:00  54907.552  54922.752  54735.948  54860.400  54907.552  54922.752  54735.948  54860.400  54860.400
+1  BANKNIFTY-I.NFO 2026-10-13 09:16:00  54864.148  55027.800  54849.352  55008.248  54864.148  55027.800  54849.352  55008.248  55008.248
+2  BANKNIFTY-I.NFO 2026-10-13 09:17:00  55007.800  55141.552  54996.852  55141.552  55007.800  55141.552  54996.852  55141.552  55141.552
+-- year=2021\month=01\day=01\BANKNIFTY28JAN2121000CE_NFO.parquet: shape (3, 19)
+   columns: ['Ticker', 'timestamp', 'open', 'high', 'low', 'close', 'volume', 'oi', 'iv', 'delta', 'gamma', 'theta', 'vega', 'rho', 'LTP_open', 'LTP_high', 'LTP_low', 'LTP_close', 'LTP']
+   time: 2021-01-01 13:38:00 -> 2021-01-01 15:09:00, median step 0 days 00:45:30, days 1
+   volume: non-null 100%, non-zero 100%, max 275.0
+   oi: non-null 100%, non-zero 100%, max 7900.0
+   Ticker: 1 distinct, e.g. ['BANKNIFTY28JAN2121000CE.NFO']
+                        Ticker           timestamp      open      high      low    close  volume      oi  iv  delta  gamma  theta  vega  rho  LTP_open  LTP_high  LTP_low  LTP_close      LTP
+0  BANKNIFTY28JAN2121000CE.NFO 2021-01-01 13:38:00  10250.00  10250.00  10250.0  10250.0    25.0  7900.0 NaN    NaN    NaN    NaN   NaN  NaN  10250.00  10250.00  10250.0    10250.0  10250.0
+1  BANKNIFTY28JAN2121000CE.NFO 2021-01-01 15:07:00  10239.20  10239.20  10237.5  10237.5   250.0  7875.0 NaN    NaN    NaN    NaN   NaN  NaN  10239.20  10239.20  10237.5    10237.5  10237.5
+2  BANKNIFTY28JAN2121000CE.NFO 2021-01-01 15:09:00  10236.75  10237.05  10230.0  10230.0   275.0  7875.0 NaN    NaN    NaN    NaN   NaN  NaN  10236.75  10237.05  10230.0    10230.0  10230.0
+
+== B. Option data Nifty + BNF (hive) ==
+files: 71396, total 0.96 GB
+extensions: {'parquet': 71393, 'json': 3}
+top-level entries (by file count): [('Option data NIFTY', 66282), ('Option data BNF', 5113), ('manifest.json', 1)]
+dates in paths: 72 distinct, 2026-08-03 -> 2026-11-13
+name hints: NIFTY-only 66282, BANKNIFTY 5090, CE 34652, PE 36647
+futures/spot-like files: 94; examples: ['Option data BNF\\year=2026\\month=10\\day=14\\spot.parquet', 'Option data BNF\\year=2026\\month=10\\day=15\\spot.parquet', 'Option data BNF\\year=2026\\month=10\\day=16\\spot.parquet', 'Option data BNF\\year=2026\\month=10\\day=19\\spot.parquet', 'Option data BNF\\year=2026\\month=10\\day=21\\spot.parquet', 'Option data BNF\\year=2026\\month=10\\day=22\\spot.parquet']
+first paths: ['Option data BNF\\manifest.json', 'Option data BNF\\year=2026\\month=10\\day=14\\BANKNIFTY27OCT2647000CE_NFO.parquet', 'Option data BNF\\year=2026\\month=10\\day=14\\BANKNIFTY27OCT2647000PE_NFO.parquet', 'Option data BNF\\year=2026\\month=10\\day=14\\BANKNIFTY27OCT2647500PE_NFO.parquet', 'Option data BNF\\year=2026\\month=10\\day=14\\BANKNIFTY27OCT2648000PE_NFO.parquet']
+last paths:  ['Option data NIFTY\\year=2026\\month=11\\day=13\\NIFTY29DEC2631500CE_NFO.parquet', 'Option data NIFTY\\year=2026\\month=11\\day=13\\NIFTY29DEC2633000CE_NFO.parquet', 'Option data NIFTY\\year=2026\\month=11\\day=13\\NIFTY29DEC2634500CE_NFO.parquet', 'Option data NIFTY\\year=2026\\month=11\\day=13\\spot.parquet', 'manifest.json']
+-- Option data NIFTY\year=2026\month=11\day=13\spot.parquet: shape (375, 11)
+   columns: ['Ticker', 'timestamp', 'open', 'high', 'low', 'close', 'LTP_open', 'LTP_high', 'LTP_low', 'LTP_close', 'LTP']
+   time: 2026-11-13 09:15:00 -> 2026-11-13 15:29:00, median step 0 days 00:01:00, days 1
+   Ticker: 1 distinct, e.g. ['NIFTY-I.NFO']
+        Ticker           timestamp      open      high      low     close  LTP_open  LTP_high  LTP_low  LTP_close       LTP
+0  NIFTY-I.NFO 2026-11-13 09:15:00  25209.85  25209.85  25117.6  25139.75  25209.85  25209.85  25117.6   25139.75  25139.75
+1  NIFTY-I.NFO 2026-11-13 09:16:00  25139.75  25141.35  25116.8  25116.80  25139.75  25141.35  25116.8   25116.80  25116.80
+2  NIFTY-I.NFO 2026-11-13 09:17:00  25117.95  25125.80  25107.4  25124.20  25117.95  25125.80  25107.4   25124.20  25124.20
+-- Option data BNF\year=2026\month=10\day=14\BANKNIFTY27OCT2647000CE_NFO.parquet: shape (2, 19)
+   columns: ['Ticker', 'timestamp', 'open', 'high', 'low', 'close', 'volume', 'oi', 'iv', 'delta', 'gamma', 'theta', 'vega', 'rho', 'LTP_open', 'LTP_high', 'LTP_low', 'LTP_close', 'LTP']
+   time: 2026-10-14 15:17:00 -> 2026-10-14 15:35:00, median step 0 days 00:18:00, days 1
+   volume: non-null 100%, non-zero 100%, max 150.0
+   oi: non-null 0%, non-zero 0%, max nan
+   Ticker: 1 distinct, e.g. ['BANKNIFTY27OCT2647000CE.NFO']
+                        Ticker           timestamp    open    high     low   close  volume  oi  iv  delta  gamma  theta  vega  rho  LTP_open  LTP_high  LTP_low  LTP_close     LTP
+0  BANKNIFTY27OCT2647000CE.NFO 2026-10-14 15:17:00  8450.0  8450.0  8450.0  8450.0   150.0 NaN NaN    NaN    NaN    NaN   NaN  NaN    8450.0    8450.0   8450.0     8450.0  8450.0
+1  BANKNIFTY27OCT2647000CE.NFO 2026-10-14 15:35:00  8420.0  8420.0  8420.0  8420.0    30.0 NaN NaN    NaN    NaN    NaN   NaN  NaN    8420.0    8420.0   8420.0     8420.0  8420.0
+
+== C. NIFTY-I in atlas_1min_unity ==
+-- C:\Users\user\Quant_data\atlas_1min_unity\year=2026\month=07\day=31\NIFTY-I_NFO.parquet: shape (375, 11)
+   columns: ['Ticker', 'timestamp', 'open', 'high', 'low', 'close', 'LTP_open', 'LTP_high', 'LTP_low', 'LTP_close', 'LTP']
+   time: 2026-07-31 09:15:00 -> 2026-07-31 15:29:00, median step 0 days 00:01:00, days 1
+   Ticker: 1 distinct, e.g. ['NIFTY-I.NFO']
+        Ticker           timestamp      open      high       low     close  LTP_open  LTP_high   LTP_low  LTP_close       LTP
+0  NIFTY-I.NFO 2026-07-31 09:15:00  24361.45  24381.25  24326.55  24361.65  24361.45  24381.25  24326.55   24361.65  24361.65
+1  NIFTY-I.NFO 2026-07-31 09:16:00  24362.30  24364.95  24341.20  24355.30  24362.30  24364.95  24341.20   24355.30  24355.30
+2  NIFTY-I.NFO 2026-07-31 09:17:00  24354.60  24361.65  24347.20  24359.40  24354.60  24361.65  24347.20   24359.40  24359.40
+VERDICT: looks like spot index (no volume/OI)
+
+== D. kite_vix_data ==
+files: 57, total 0.13 GB
+extensions: {'csv': 49, 'txt': 2, 'parquet': 2, 'ds_store': 1, 'kite_access_token': 1, 'py': 1, 'pyc': 1}
+top-level entries (by file count): [('chunks', 46), ('.DS_Store', 1), ('.kite_access_token', 1), ('cleaning_log.csv', 1), ('cleaning_summary.txt', 1), ('clean_india_vix.py', 1), ('india_vix_1m.csv', 1), ('india_vix_1m.parquet', 1), ('india_vix_1m_clean.csv', 1), ('india_vix_1m_clean.parquet', 1), ('quality_report.txt', 1), ('__pycache__', 1)]
+dates in paths: 92 distinct, 2020-01-01 -> 2026-10-17
+name hints: NIFTY-only 0, BANKNIFTY 0, CE 0, PE 0
+futures/spot-like files: 0; examples: []
+first paths: ['.DS_Store', '.kite_access_token', '__pycache__\\clean_india_vix.cpython-310.pyc', 'chunks\\20200101_20200224.csv', 'chunks\\20200225_20200419.csv']
+last paths:  ['india_vix_1m.csv', 'india_vix_1m.parquet', 'india_vix_1m_clean.csv', 'india_vix_1m_clean.parquet', 'quality_report.txt']
+-- chunks\20200101_20200224.csv: shape (14624, 6)
+   columns: ['timestamp', 'open', 'high', 'low', 'close', 'volume']
+   time: 2020-01-01 09:15:00+05:30 -> 2020-02-24 15:29:00+05:30, median step 0 days 00:01:00, days 39
+   volume: non-null 100%, non-zero 0%, max 0
+                  timestamp   open   high    low  close  volume
+0  2020-01-01T09:15:00+0530  11.67  11.71  11.09  11.58       0
+1  2020-01-01T09:16:00+0530  11.58  11.61  11.57  11.61       0
+2  2020-01-01T09:17:00+0530  11.60  11.61  11.56  11.57       0
+-- india_vix_1m_clean.parquet: shape (630323, 10)
+   columns: ['timestamp', 'open', 'high', 'low', 'close', 'session', 'is_stale', 'is_repaired', 'is_filled', 'is_open_artifact']
+   time: 2020-01-01 09:15:00+05:30 -> 2026-10-16 15:29:00+05:30, median step 0 days 00:01:00, days 1688
+                  timestamp   open   high    low  close  session  is_stale  is_repaired  is_filled  is_open_artifact
+0 2020-01-01 09:15:00+05:30  11.67  11.71  11.09  11.58  regular     False        False      False             False
+1 2020-01-01 09:16:00+05:30  11.58  11.61  11.57  11.61  regular     False        False      False             False
+2 2020-01-01 09:17:00+05:30  11.60  11.61  11.56  11.57  regular     False        False      False             False

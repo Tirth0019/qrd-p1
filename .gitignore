@@ -1,0 +1,4 @@
+﻿outputs/
+*.parquet
+.kite_access_token
+__pycache__/
