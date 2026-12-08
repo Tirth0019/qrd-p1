@@ -1,6 +1,6 @@
 date_from,stt_sell_premium_pct,stt_exercise_intrinsic_pct,exch_txn_per_crore_premium,sebi_fee_per_crore,stamp_buy_pct,gst_pct,source,status
-2021-01-01,0.05,0.125,5000,10,0.003,18,"STT: Finance Act; exchange: NSE circular (find); stamp: Indian Stamp Act amendment, 1 Jul 2020",VERIFY ALL
-2023-04-01,0.0625,0.125,5000,10,0.003,18,"STT on option sale raised by Finance Act 2023",VERIFY
-2024-10-01,0.10,0.125,3503,10,0.003,18,"STT: Finance (No. 2) Act 2024; exchange charge Rs 35.03 per lakh premium from 1 Oct 2024 (NSE circular)",VERIFY
-2026-03-01,0.10,0.125,3553,10,0.003,18,"Exchange charge Rs 3,552 per crore + Rs 1 IPFT (NSE/FA/73061)",VERIFY
-2026-04-01,0.15,0.15,3553,10,0.003,18,"STT revised from 1 Apr 2026 (NSE/FATAX/73524)",VERIFY
+2021-01-01,0.05,0.125,5300,10,0.003,18,"Exchange charge raised from Rs 50 to Rs 53 per lakh premium (base slab above Rs 3 cr, slab rebates ignored) w.e.f. 1 Jan 2021: NSE/FA/46730 (18 Dec 2020); STT: Finance Act (rate in force); stamp duty: Indian Stamp Act amendment effective 1 Jul 2020; see ref/sources.md",PRIMARY (exchange charge)
+2023-04-01,0.0625,0.125,5000,10,0.003,18,"Exchange charge rolled back to Rs 50 per lakh: NSE/FA/56129 (24 Mar 2023); STT 0.0625%: Finance Act 2023",PRIMARY
+2024-10-01,0.10,0.125,3503,10,0.003,18,"STT 0.10%: Finance (No. 2) Act 2024; exchange charge Rs 35.03 per lakh, flat, after SEBI true-to-label rule; NSE circular not found",SECONDARY
+2026-03-01,0.10,0.125,3553,10,0.003,18,"Rs 3,552 per crore + Rs 1 IPFT: NSE/FA/73061 (27 Feb 2026); rate quoted by third party, not read from the circular",CIRCULAR EXISTS - RATE SECONDARY
+2026-04-01,0.15,0.15,3553,10,0.003,18,"STT 0.15% on sale and exercise: NSE/FATAX/73524 (31 Mar 2026), Finance Act 2026",PRIMARY
