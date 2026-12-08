@@ -36,6 +36,13 @@ for m in markets:
                 test = f[(f["date"] >= te0) & (f["date"] <= te1)]
                 if test.empty or fit.empty:
                     continue
+                if val.empty:
+                    # data gap (BANKNIFTY Apr 2024): early-stop on the latest month with data instead
+                    va0 = fit["date"].max().to_period("M").start_time
+                    val = fit[fit["date"] >= va0]
+                    fit = fit[fit["date"] < va0]
+                    msg = f"{m} {target} h={h} {month}: validation month empty, using {va0:%Y-%m}"
+                    print(msg); log.write(msg + "\n"); log.flush()
                 pred, model = models.fit_predict(fit, val, test, target, a.ablation)
                 o = test[ID + [target]].rename(columns={target: "y"}).copy()
                 o[tag] = pred
