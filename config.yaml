@@ -30,6 +30,9 @@ lgbm:
   num_leaves: 63
   min_child_samples: 200
   early_stopping_rounds: 50              # on the last month of each training window
+  objective: l1                          # trains on absolute error, matching the MAE we report
+  subsample: 0.8                         # row sampling per tree
+  colsample_bytree: 0.8                  # feature sampling per tree
 
 execution:
   horizons_min: [30, 60]

@@ -35,4 +35,4 @@ Fixed on 8 December 2026, before any model result was seen. The settings below a
 - NIFTY only: weekly forecast error 12 weeks either side of the September 2025 move to Tuesday expiry; weeks until the error returns to its pre-break level.
 
 ## Changes after registration
-(none yet)
+- 8 Dec 2026: LightGBM objective (L1, absolute error), row sampling 0.8 and feature sampling 0.8 moved from code into config.yaml. These values were already in the code before any model ran; this records them and changes nothing.
