@@ -1,0 +1,10 @@
+pandas>=2.1
+pyarrow
+numpy
+scipy
+statsmodels
+lightgbm>=4.0
+matplotlib
+pyyaml
+pytest
+tabulate

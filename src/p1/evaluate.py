@@ -16,8 +16,8 @@ KEYS = ["date", "k", "type", "bucket"]
 BASES = ["last", "tod", "har"]
 
 
-def load(market, target, h):
-    d = OUT / "forecasts"
+def load(market, target, h, fdir=None):
+    d = fdir or (OUT / "forecasts")
     f = pd.read_parquet(d / f"{market}_{target}_h{h}_base.parquet")
     for tag in ("lgbm", "lgbm_abl"):
         p = d / f"{market}_{target}_h{h}_{tag}.parquet"
@@ -60,13 +60,13 @@ def holm(p):
     return adj
 
 
-def run():
+def run(fdir=None):
     mae_rows, cut_rows, dm_rows, weekly = [], [], [], []
     for m in CFG["markets"]:
         for target in CFG["targets"]:
             for h in CFG["horizons"]:
                 try:
-                    f, models = load(m, target, h)
+                    f, models = load(m, target, h, fdir)
                 except FileNotFoundError:
                     continue
                 f = f.dropna(subset=[c for c in models if c != "lgbm_abl"])

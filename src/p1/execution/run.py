@@ -13,9 +13,9 @@ from .costs import load_costs, rates_on, cost_per_lot
 HS = [1, 3, 6]
 
 
-def _forecast_ctx(market):
+def _forecast_ctx(market, fdir=None):
     """tod and forecast lots per (date, k, type, bucket) from walk-forward outputs."""
-    d = OUT / "forecasts"
+    d = fdir or (OUT / "forecasts")
     base = pd.read_parquet(d / f"{market}_y_vol_h1_base.parquet", columns=["date", "k", "type", "bucket", "tod"])
     ctx = base.rename(columns={"tod": "tod"})
     for h in HS:
@@ -68,10 +68,10 @@ def _day_job(args):
     return rows
 
 
-def run_market(market, months, cap, workers=4):
+def run_market(market, months, cap, workers=4, fdir=None):
     e = CFG["execution"]
     days = load_days(market).set_index("date")
-    fctx_all = _forecast_ctx(market)
+    fctx_all = _forecast_ctx(market, fdir)
     fctx_all = fctx_all[fctx_all["date"].dt.to_period("M").astype(str).isin(months)]
     costs = load_costs()
     test_days = sorted(fctx_all["date"].unique())
