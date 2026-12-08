@@ -34,16 +34,18 @@ for ax, h in zip(np.atleast_1d(axes), CFG["horizons"]):
         pre = g.loc[(g.index >= br - pd.Timedelta(weeks=W)) & (g.index < br), model]
         post = g.loc[g.index >= br, model]
         band = pre.mean() + pre.std()
+        degraded = post.head(4).mean() > band
         roll = post.rolling(4, min_periods=4).mean()
         inside = (roll <= band).astype(int)
         stay = inside.rolling(4, min_periods=4).sum() == 4
         rec = np.nan
         if stay.any():
-            first = stay.idxmax() - pd.Timedelta(weeks=3)
+            first = stay.idxmax() - pd.Timedelta(weeks=6)   # start of the first of 4 qualifying windows
             rec = int(round((first - br).days / 7))
         rows.append({"h": h, "model": model, "pre_mean": pre.mean(), "pre_sd": pre.std(),
                      "post_first4_mean": post.head(4).mean(),
                      "jump_pct": 100 * (post.head(4).mean() / pre.mean() - 1),
+                     "degraded": degraded,
                      "weeks_to_recover": rec})
         ax.plot(win.index, win[model], label=model, lw=1.6 if model == "lgbm" else 1.0)
     ax.axvline(br, color="k", ls="--", lw=0.8)
