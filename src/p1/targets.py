@@ -1,9 +1,9 @@
 """
 Block: buckets and targets.
-Run inside C:\\Users\\user\\Quant_data, after build_panel.py:
-    python build_targets.py --density          (step 1: print trade density, choose edges)
-    python build_targets.py                    (step 2: build targets with default edges)
-    python build_targets.py --edges 0.5,1.5,3  (or your own edges, in % from the underlying)
+Run from the repo root, after the panel is built; data paths come from config.yaml (data_dir):
+    python src\\p1\\targets.py --density          (step 1: print trade density, choose edges)
+    python src\\p1\\targets.py                    (step 2: build targets with default edges)
+    python src\\p1\\targets.py --edges 0.5,1.5,3  (or your own edges, in % from the underlying)
 
 Moneyness m = distance from the underlying in %, signed so that positive = out of the money
 (calls: strike above spot; puts: strike below spot). Buckets:
@@ -24,11 +24,15 @@ Outputs:
       n_strikes_traded, plus underlying and calendar fields
   targets_<M>_summary.txt
 """
-import os, glob, argparse
+import os, sys, glob, argparse
+from pathlib import Path
 import numpy as np
 import pandas as pd
 
-BASE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from p1.config import DATA
+
+BASE = str(DATA)                     # reads panel/ and writes targets_* in data_dir (config.yaml)
 PANEL = os.path.join(BASE, "panel")
 BUCKETS = ["ATM", "OTM1", "OTM2"]
 N_INT = 75

@@ -1,0 +1,51 @@
+# P1 configuration. Every modelling choice lives here; notes/preregistration.md mirrors it.
+data_dir: C:/Users/user/Quant_data      # raw data, panel/ and targets_*.parquet
+out_dir: outputs                         # relative to the repo root
+
+markets: [NIFTY, BANKNIFTY]
+sample: {start: 2021-01-01, end: 2026-07-31}
+
+buckets:                                 # % distance from the underlying, positive = OTM
+  ATM: 0.5                               # |m| <= 0.5
+  OTM1: 1.5                              # 0.5 < m <= 1.5
+  OTM2: 3.0                              # 1.5 < m <= 3.0
+
+intervals_per_day: 75                    # 5-minute intervals, 09:15-15:30
+horizons: [1, 3, 6]                      # intervals ahead = 5, 15, 30 minutes
+targets: [y_vol, spread_rel]             # log(1 + lots); volume-weighted Abdi-Ranaldo / price
+
+splits:
+  train_months: 12                       # rolling window
+  test_start: 2022-01                    # first walk-forward test month
+  test_end: 2026-01                      # last walk-forward test month
+  holdout: {start: 2026-02-01, end: 2026-07-31}   # run once, from the tag p1-frozen
+
+baselines:
+  tod_lookback_days: 20                  # time-of-day curve, expiry and non-expiry days apart
+
+lgbm:
+  seed: 42
+  n_estimators: 500
+  learning_rate: 0.05
+  num_leaves: 63
+  min_child_samples: 200
+  early_stopping_rounds: 50              # on the last month of each training window
+
+execution:
+  horizons_min: [30, 60]
+  start_every_min: 60
+  sizes_pct_of_past_volume: [1, 5]       # of 20-day average volume over the same horizon
+  cap: 0.10                              # sensitivity: 0.20
+  contracts: [ATM, OTM1]                 # strike nearest the money; strike nearest OTM1 centre
+  sides: [buy, sell]
+  fill_price: typical                    # (high + low + close) / 3
+  final_cross: adverse_extreme           # buy at high, sell at low
+  bootstrap: {block: trading_day, reps: 2000, seed: 7}
+
+tests:
+  dm_newey_west_lags: auto
+  multiple_testing: holm
+
+rq4:
+  break_date: 2025-09-01                 # NIFTY weekly expiry Thursday -> Tuesday
+  window_weeks: 12

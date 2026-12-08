@@ -1,0 +1,13 @@
+market,expiry_from,expiry_to,lot,n_expiries,circular,note
+NIFTY,2021-01-07,2021-07-22,75,29,,"lot applies to contracts with expiry in [expiry_from, expiry_to]; inferred from bar volumes"
+NIFTY,2021-07-29,2024-04-25,50,144,,"lot applies to contracts with expiry in [expiry_from, expiry_to]; inferred from bar volumes"
+NIFTY,2024-05-02,2024-12-26,25,35,,"lot applies to contracts with expiry in [expiry_from, expiry_to]; inferred from bar volumes"
+NIFTY,2025-01-02,2025-01-23,75,4,,"lot applies to contracts with expiry in [expiry_from, expiry_to]; inferred from bar volumes"
+NIFTY,2025-01-30,2025-01-30,25,1,,"lot applies to contracts with expiry in [expiry_from, expiry_to]; inferred from bar volumes"
+NIFTY,2025-02-06,2025-12-30,75,48,,"lot applies to contracts with expiry in [expiry_from, expiry_to]; inferred from bar volumes"
+NIFTY,2026-01-06,2026-08-04,65,31,,"lot applies to contracts with expiry in [expiry_from, expiry_to]; inferred from bar volumes"
+BANKNIFTY,2021-01-28,2023-06-28,25,30,,"lot applies to contracts with expiry in [expiry_from, expiry_to]; inferred from bar volumes"
+BANKNIFTY,2023-07-27,2025-01-30,15,19,,"lot applies to contracts with expiry in [expiry_from, expiry_to]; inferred from bar volumes"
+BANKNIFTY,2025-02-27,2025-06-26,30,5,,"lot applies to contracts with expiry in [expiry_from, expiry_to]; inferred from bar volumes"
+BANKNIFTY,2025-07-31,2025-12-30,35,6,,"lot applies to contracts with expiry in [expiry_from, expiry_to]; inferred from bar volumes"
+BANKNIFTY,2026-01-27,2026-08-25,30,8,,"lot applies to contracts with expiry in [expiry_from, expiry_to]; inferred from bar volumes"
