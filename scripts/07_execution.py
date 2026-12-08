@@ -20,15 +20,17 @@ if __name__ == "__main__":
     ap.add_argument("--months", default="")
     ap.add_argument("--cap", type=float, default=CFG["execution"]["cap"])
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--sizing", choices=["mean", "median"], default="mean",
+                    help="median = post-hoc sensitivity (logged), not the pre-registered rule")
     a = ap.parse_args()
     markets = CFG["markets"] if a.market == "both" else [a.market]
     months = a.months.split(",") if a.months else splits.test_months()
-    tag = f"cap{int(a.cap * 100)}" + ("_check" if a.months else "")
+    tag = f"cap{int(a.cap * 100)}" + ("_median" if a.sizing == "median" else "") + ("_check" if a.months else "")
     T = OUT / "tables"
     allo = []
     for m in markets:
         t0 = time.time()
-        o = run_market(m, months, a.cap, a.workers)
+        o = run_market(m, months, a.cap, a.workers, sizing=a.sizing)
         if o.empty:
             print(f"{m}: no orders"); continue
         o.to_parquet(OUT / "execution" / f"{m}_orders_{tag}.parquet", index=False)

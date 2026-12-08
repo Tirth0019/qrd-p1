@@ -68,7 +68,7 @@ def _day_job(args):
     return rows
 
 
-def run_market(market, months, cap, workers=4, fdir=None):
+def run_market(market, months, cap, workers=4, fdir=None, sizing="mean"):
     e = CFG["execution"]
     days = load_days(market).set_index("date")
     fctx_all = _forecast_ctx(market, fdir)
@@ -103,7 +103,9 @@ def run_market(market, months, cap, workers=4, fdir=None):
         del mins
     hv = pd.DataFrame(hv).sort_values("date")
     keyc = ["k0", "n", "kind", "type"]
-    hv["avg20"] = hv.groupby(keyc)["hvol"].transform(lambda s: s.rolling(20, min_periods=10).mean().shift(1))
+    roll = (lambda s: s.rolling(20, min_periods=10).median().shift(1)) if sizing == "median" else \
+           (lambda s: s.rolling(20, min_periods=10).mean().shift(1))
+    hv["avg20"] = hv.groupby(keyc)["hvol"].transform(roll)
 
     # pass 2: simulate
     jobs = []
