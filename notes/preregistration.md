@@ -7,6 +7,7 @@ Fixed on 8 December 2026, before any model result was seen. The settings below a
 - Underlying: NIFTY-I and BANKNIFTY-I series (no volume; treated as spot index). India VIX, one-minute, rows flagged stale or filled dropped.
 - Excluded: short sessions (Muhurat, special Saturdays, 24 Feb 2021 outage); BANKNIFTY days with fewer than 20 contracts (28 Mar to 30 Apr 2024 gap).
 - Volume converted to lots by the lot size of each expiry, inferred from bar volumes and checked against NSE circulars. Nine NIFTY expiry days in Sep to Nov 2023 use the previous lot (50) and are flagged.
+- Open interest and vendor IV: contract-level OI is sparse, but buckets almost always contain a contract that has it, so OI change and IV are about 98% covered at bucket level.
 - A missing minute is zero volume. Bhavcopy check on a sample of 50 days, 1% tolerance.
 
 ## Buckets and targets
@@ -36,3 +37,4 @@ Fixed on 8 December 2026, before any model result was seen. The settings below a
 
 ## Changes after registration
 - 8 Dec 2026: LightGBM objective (L1, absolute error), row sampling 0.8 and feature sampling 0.8 moved from code into config.yaml. These values were already in the code before any model ran; this records them and changes nothing.
+- 8 Dec 2026: n_estimators raised from 500 to 2000, after the one-month sanity check (NIFTY, June 2022) showed the h=1 volume model stopping at 494 of 500 trees, i.e. capped rather than early-stopped. Decided before the full walk-forward run; no other setting changed. June 2022 is a walk-forward test month and is reported with all others.

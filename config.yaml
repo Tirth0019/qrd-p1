@@ -25,7 +25,7 @@ baselines:
 
 lgbm:
   seed: 42
-  n_estimators: 500
+  n_estimators: 2000
   learning_rate: 0.05
   num_leaves: 63
   min_child_samples: 200
