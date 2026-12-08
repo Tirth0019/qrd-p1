@@ -1,6 +1,6 @@
 # P1 pre-registration
 
-Fixed on 8 December 2026, before any model result was seen. The settings below are also in `config.yaml`, commit `<fill hash>`. Any later change is logged at the end of this note with its date and reason.
+Fixed on 8 December 2026, before any model result was seen. The settings below are also in `config.yaml`, commit `9cef3c5`. Any later change is logged at the end of this note with its date and reason.
 
 ## Data
 - NIFTY options (weekly, nearest expiry) and BANKNIFTY options (monthly, nearest expiry; the data holds monthly contracts only), one-minute bars, 1 Jan 2021 to 31 Jul 2026.
