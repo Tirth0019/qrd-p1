@@ -1,0 +1,12 @@
+\begin{tabular}{llrrrcr}
+\toprule
+Horizon (min) & Model & Pre-break MAE & First 4 weeks & Jump (\%) & Degraded & Weeks to recover \\
+\midrule
+5 & LightGBM & 0.281 & 0.306 & 9.1 & yes & 3 \\
+5 & HAR & 0.341 & 0.358 & 5.0 & no & 0 \\
+15 & LightGBM & 0.336 & 0.372 & 10.6 & yes & 3 \\
+15 & HAR & 0.433 & 0.464 & 7.3 & yes & 2 \\
+30 & LightGBM & 0.359 & 0.396 & 10.4 & yes & 2 \\
+30 & HAR & 0.488 & 0.526 & 7.8 & yes & 1 \\
+\bottomrule
+\end{tabular}

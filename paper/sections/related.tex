@@ -1,0 +1,13 @@
+\section{Related literature}\label{sec:related}
+
+\paragraph{Intraday volume forecasting.} VWAP execution needs a forecast of how volume will be distributed over the day. \citet{konishi2002} derives the optimal static slicing of a VWAP order, and \citet{bialkowski2008} show that a dynamic model splitting volume into a market-wide and a stock-specific component improves VWAP tracking. \citet{brownlees2011} model intraday volume with a multiplicative component structure and evaluate it partly by VWAP tracking error, which is closest in spirit to our execution test. These studies use equities; we study index options, where liquidity also moves with moneyness and time to expiry.
+
+\paragraph{Benchmarks and machine learning.} The heterogeneous autoregressive (HAR) model of \citet{corsi2009}, built from daily, weekly and monthly averages, is a standard and hard-to-beat benchmark for persistent series such as volatility and volume. Gradient-boosted trees, here in the LightGBM implementation of \citet{ke2017}, are a common choice for tabular forecasting with many heterogeneous features.
+
+\paragraph{Liquidity from bars.} Without order-book data, spreads must be estimated from prices. \citet{roll1984} infers the spread from serial covariance of price changes, \citet{corwin2012} from daily highs and lows, and \citet{abdi2017} from close, high and low prices. We apply the \citet{abdi2017} estimator to consecutive one-minute bars.
+
+\paragraph{Order flow.} Order-flow imbalance predicts short-horizon price changes \citep{cont2014}. Without trade signs, bulk volume classification \citep{easley2012} splits each bar's volume into buyer- and seller-initiated parts from the standardised price change, which we use to build signed-volume features.
+
+\paragraph{Execution.} \citet{almgren2000} set out the trade-off between impact and timing risk that motivates slicing. Our test is narrower: it holds the participation cap fixed and asks only whether better volume forecasts place child orders at better prices.
+
+\paragraph{Evaluation.} We compare forecasts with the test of \citet{diebold1995}, using the long-run variance estimator of \citet{newey1987}, control the family-wise error rate with \citet{holm1979}, and resample whole trading days in a block bootstrap \citep{kunsch1989}. Our pre-registration follows the case made by \citet{harvey2017} for fixing tests before seeing data in empirical finance.

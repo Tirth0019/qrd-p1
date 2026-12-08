@@ -1,0 +1,171 @@
+"""
+Build every results table for the paper from outputs/, so no number is typed by hand.
+Run after 10_export.py:   python scripts/13_latex_tables.py
+Writes paper/tables/*.tex and copies figures into paper/figures/.
+A table whose source file is missing is written as a visible PENDING box.
+"""
+import sys, shutil
+from pathlib import Path
+import numpy as np
+import pandas as pd
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from p1.config import OUT, ROOT
+
+T, HT, F = OUT / "tables", OUT / "holdout" / "tables", OUT / "figures"
+P = ROOT / "paper" / "tables"
+P.mkdir(parents=True, exist_ok=True)
+(ROOT / "paper" / "figures").mkdir(parents=True, exist_ok=True)
+
+MK = {"NIFTY": "NIFTY", "BANKNIFTY": "BANKNIFTY"}
+TG = {"y_vol": "Volume", "spread_rel": "Spread"}
+MODEL = {"last": "Last value", "tod": "Time of day", "har": "HAR", "lgbm": "LightGBM", "lgbm_abl": "No flow"}
+SCHED = {"twap": "TWAP", "static": "Static curve", "forecast": "Forecast", "oracle": "Oracle"}
+
+
+def f(x, d=2):
+    return "--" if pd.isna(x) else f"{x:,.{d}f}"
+
+
+def p_fmt(p):
+    return "--" if pd.isna(p) else ("$<$0.001" if p < 0.001 else f"{p:.3f}")
+
+
+def write(name, body):
+    (P / f"{name}.tex").write_text(body, encoding="utf-8")
+    print(f"  wrote paper/tables/{name}.tex")
+
+
+def pending(name, what):
+    write(name, "\\fbox{\\parbox{0.9\\linewidth}{\\textbf{PENDING:} " + what + "}}\n")
+
+
+def tabular(cols, header, rows):
+    out = ["\\begin{tabular}{" + cols + "}", "\\toprule", " & ".join(header) + " \\\\", "\\midrule"]
+    out += rows
+    out += ["\\bottomrule", "\\end{tabular}"]
+    return "\n".join(out) + "\n"
+
+
+# Table: forecast MAE
+p = T / "forecast_mae.csv"
+if p.exists():
+    m = pd.read_csv(p)
+    piv = m.pivot_table(index=["market", "target", "h"], columns="model", values="mae").reset_index()
+    rows, prev = [], None
+    for _, r in piv.sort_values(["market", "target", "h"], key=lambda s: s.map({"NIFTY": 0, "BANKNIFTY": 1, "y_vol": 0, "spread_rel": 1}).fillna(s)).iterrows():
+        d = 3 if r["target"] == "y_vol" else 1
+        base = [r.get(c) for c in ("last", "tod", "har")]
+        best = np.nanmin(base)
+        cells = [f(x, d) for x in base]
+        cells = [("\\textit{" + c + "}") if (not pd.isna(x) and x == best) else c for c, x in zip(cells, base)]
+        key = (r["market"], r["target"])
+        lab = f"{r['market']} {TG[r['target']].lower()}" if key != prev else ""
+        prev = key
+        rows.append(f"{lab} & {r['h'] * 5} & " + " & ".join(cells) + f" & \\textbf{{{f(r.get('lgbm'), d)}}} & {f(r.get('lgbm_abl'), d)} \\\\")
+    write("forecast_mae", tabular("llrrrrr", ["Series", "Horizon (min)", "Last value", "Time of day", "HAR", "LightGBM", "No flow"], rows))
+else:
+    pending("forecast_mae", "run 06\\_evaluate.py")
+
+# Table: DM tests RQ1 and RQ2
+p = T / "forecast_dm.csv"
+if p.exists():
+    dm = pd.read_csv(p)
+    b = dm[(dm["family"] == "RQ1") & dm["best_baseline"]]
+    rows = [f"{r['market']} & {TG[r['target']]} & {r['h'] * 5} & {MODEL[r['vs']]} & {f(100 * (1 - r['rel_mae']), 1)} & {f(r['dm_stat'], 1)} & {p_fmt(r['p_holm'])} \\\\"
+            for _, r in b.iterrows()]
+    write("forecast_dm", tabular("llrlrrr", ["Market", "Target", "Horizon (min)", "Best baseline", "MAE reduction (\\%)", "DM stat.", "Holm $p$"], rows))
+    a = dm[dm["family"] == "RQ2"]
+    rows = [f"{r['market']} & {TG[r['target']]} & {r['h'] * 5} & {f(100 * (1 / r['rel_mae'] - 1), 2)} & {f(r['dm_stat'], 1)} & {p_fmt(r['p_holm'])} \\\\"
+            for _, r in a.iterrows()]
+    write("rq2", tabular("llrrrr", ["Market", "Target", "Horizon (min)", "Error rise without flow (\\%)", "DM stat.", "Holm $p$"], rows))
+else:
+    pending("forecast_dm", "run 06\\_evaluate.py"); pending("rq2", "run 06\\_evaluate.py")
+
+
+def exec_tables(summary, paired, name, src):
+    if not summary.exists():
+        pending(name + "_summary", f"{src}"); pending(name + "_paired", f"{src}"); return
+    s = pd.read_csv(summary)
+    order = {"forecast": 0, "static": 1, "twap": 2, "oracle": 3}
+    s = s.sort_values(["market", "schedule"], key=lambda c: c.map(order).fillna(c) if c.name == "schedule" else c.map({"NIFTY": 0, "BANKNIFTY": 1}))
+    rows, prev = [], None
+    for _, r in s.iterrows():
+        lab = r["market"] if r["market"] != prev else ""
+        prev = r["market"]
+        med = f(r.get("median_abs_slip_bps"), 1) if "median_abs_slip_bps" in r else "--"
+        medrs = f(r.get("median_abs_slip_rs_lot"), 1) if "median_abs_slip_rs_lot" in r else "--"
+        rows.append(f"{lab} & {SCHED[r['schedule']]} & {f(r['mean_abs_slip_bps'], 1)} & {med} & {f(r['rmse_slip_bps'], 1)} & "
+                    f"{f(r['signed_slip_bps'], 1)} & {medrs} & {f(r['is_bps'], 1)} & {f(r['cost_bps'], 2)} & {f(100 * r['cross_share'], 0)} \\\\")
+    write(name + "_summary", tabular("llrrrrrrrr",
+          ["Market", "Schedule", "Mean $|$slip$|$", "Median $|$slip$|$", "RMSE", "Signed", "Median $|$slip$|$ (Rs/lot)", "Shortfall", "Costs", "Final cross (\\%)"], rows))
+    if paired.exists():
+        pr = pd.read_csv(paired)
+        rows = [f"{r['market']} & Forecast $-$ {SCHED[r['vs']]} & {f(r['mean_diff'], 1)} & [{f(r['ci_lo'], 1)}, {f(r['ci_hi'], 1)}] & {int(r['days'])} \\\\"
+                for _, r in pr.sort_values(["market", "vs"], key=lambda c: c.map({"NIFTY": 0, "BANKNIFTY": 1, "twap": 0, "static": 1, "oracle": 2})).iterrows()]
+        write(name + "_paired", tabular("llrcr", ["Market", "Comparison", "Diff. (bps)", "95\\% CI", "Days"], rows))
+    else:
+        pending(name + "_paired", src)
+
+
+exec_tables(T / "exec_summary_cap10.csv", T / "exec_paired_cap10.csv", "exec_cap10", "run 07\\_execution.py")
+exec_tables(T / "exec_summary_cap20.csv", T / "exec_paired_cap20.csv", "exec_cap20", "run 07\\_execution.py --cap 0.20")
+exec_tables(T / "exec_summary_cap10_median.csv", T / "exec_paired_cap10_median.csv", "exec_median", "run 07\\_execution.py --sizing median")
+exec_tables(HT / "exec_summary.csv", HT / "exec_paired.csv", "holdout_exec", "run 09\\_holdout.py")
+
+# Holdout forecast table
+p = HT / "forecast_mae.csv"
+if p.exists():
+    m = pd.read_csv(p)
+    piv = m.pivot_table(index=["market", "target", "h"], columns="model", values="mae").reset_index()
+    rows = []
+    for _, r in piv.iterrows():
+        d = 3 if r["target"] == "y_vol" else 1
+        best = np.nanmin([r.get(c) for c in ("last", "tod", "har")])
+        rows.append(f"{r['market']} & {TG[r['target']]} & {r['h'] * 5} & {f(best, d)} & {f(r['lgbm'], d)} & {f(100 * (1 - r['lgbm'] / best), 1)} \\\\")
+    write("holdout_forecast", tabular("llrrrr", ["Market", "Target", "Horizon (min)", "Best baseline", "LightGBM", "Reduction (\\%)"], rows))
+else:
+    pending("holdout_forecast", "run 09\\_holdout.py")
+
+# RQ4
+p = T / "rq4.csv"
+if p.exists():
+    r4 = pd.read_csv(p)
+    rows = [f"{r['h'] * 5} & {MODEL[r['model']]} & {f(r['pre_mean'], 3)} & {f(r['post_first4_mean'], 3)} & {f(r['jump_pct'], 1)} & {'yes' if str(r.get('degraded')) in ('True', '1') else 'no'} & {'--' if pd.isna(r['weeks_to_recover']) else int(r['weeks_to_recover'])} \\\\"
+            for _, r in r4.iterrows()]
+    write("rq4", tabular("llrrrcr", ["Horizon (min)", "Model", "Pre-break MAE", "First 4 weeks", "Jump (\\%)", "Degraded", "Weeks to recover"], rows))
+else:
+    pending("rq4", "run 08\\_rq4.py")
+
+# Bhavcopy
+p = T / "bhavcopy_check.csv"
+if p.exists():
+    c = pd.read_csv(p)
+    c = c[c["found"]]
+    rows = []
+    for mkt, g in c.groupby("market"):
+        ltp = g["ltp_ok"].dropna() if "ltp_ok" in g else pd.Series(dtype=float)
+        ltp_days = g.loc[ltp.index, "date"].nunique() if len(ltp) else 0
+        rows.append(f"{mkt} & {g['date'].nunique()} & {len(g):,} & {f(100 * g['vol_ok'].mean(), 1)} & "
+                    f"{f(100 * ltp.mean(), 1) if len(ltp) else '--'} ({ltp_days} days) & {f(100 * g['close_ok'].mean(), 1)} \\\\")
+    write("bhavcopy", tabular("lrrrrr", ["Market", "Days", "Contracts", "Lots within 1\\% (\\%)", "Last price within 0.5\\% (\\%)", "Official close within 0.5\\% (\\%)"], rows))
+else:
+    pending("bhavcopy", "run 11\\_bhavcopy\\_check.py")
+
+# Importance
+p = T / "importance.csv"
+if p.exists():
+    im = pd.read_csv(p)
+    fam = (im.groupby(["market", "target", "h", "family"])["gain_share"].sum()
+             .groupby(["market", "target", "family"]).mean().unstack(["market", "target"]).fillna(0) * 100)
+    cols = [("NIFTY", "y_vol"), ("NIFTY", "spread_rel"), ("BANKNIFTY", "y_vol"), ("BANKNIFTY", "spread_rel")]
+    cols = [c for c in cols if c in fam.columns]
+    fam = fam.sort_values(cols[0], ascending=False)
+    rows = [fam_name.replace("&", "\\&") + " & " + " & ".join(f(fam.loc[fam_name, c], 1) for c in cols) + " \\\\" for fam_name in fam.index]
+    write("importance", tabular("l" + "r" * len(cols), ["Feature family"] + [f"{m} {TG[t].lower()}" for m, t in cols], rows))
+else:
+    pending("importance", "run 12\\_importance.py")
+
+for fig in ("rq1_rel_mae.png", "rq3_paired.png", "rq4_weekly_mae.png", "importance.png"):
+    if (F / fig).exists():
+        shutil.copy(F / fig, ROOT / "paper" / "figures" / fig)
+        print(f"  copied {fig}")

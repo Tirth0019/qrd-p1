@@ -1,0 +1,44 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,graphicx,caption,float}
+\usepackage[authoryear,round]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{3pt}
+
+% Red markers for anything still to confirm. Remove every \checkme before submission:
+%   grep -rn "checkme" paper/
+\newcommand{\checkme}[1]{\textcolor{red}{[check: #1]}}
+\newcommand{\pend}[1]{\textcolor{orange!80!black}{[pending: #1]}}
+
+\title{Forecasting Intraday Liquidity in NSE Index Options\\and What It Is Worth in Execution\thanks{%
+Pre-registration, code and replication instructions: repository tag \texttt{p1-frozen}. \checkme{repository URL and reviewer access}}}
+\author{Tirth \checkme{surname}\\ \small \checkme{university affiliation}
+\and Surya Singh\\ \small Quant Singularity \checkme{byline and affiliation wording agreed with Surya}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+\noindent\textbf{Keywords:} intraday liquidity; index options; volume forecasting; optimal execution; machine learning; NSE
+
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/data}
+\input{sections/method}
+\input{sections/results}
+\input{sections/discussion}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\input{sections/appendix}
+\end{document}

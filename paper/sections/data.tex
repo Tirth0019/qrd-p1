@@ -1,0 +1,30 @@
+\section{Data}\label{sec:data}
+
+\subsection{Sources and sample}
+
+The data are one-minute bars for NIFTY and BANKNIFTY index options traded on NSE, obtained from a commercial vendor \checkme{vendor name and licence terms for publication}. Each bar holds open, high, low and close prices, traded volume and, where the vendor supplies them, open interest, implied volatility and Greeks. A bar exists only for a minute in which the contract traded. Underlying index levels come as one-minute series without volume, which we treat as the spot index, and India VIX comes as a one-minute series with the vendor's quality flags.
+
+The sample runs from 1 January 2021 to 31 July 2026. It ends just before NSE introduced a closing auction session on 3 August 2026, which changed how the last minutes of trading work. On each day we keep only the nearest-expiry contracts: NIFTY's weekly options and, for BANKNIFTY, the monthly options. The vendor data contain BANKNIFTY monthly contracts only, including for the period before November 2024 when BANKNIFTY weeklies still traded, so in this study BANKNIFTY serves as the monthly-cycle comparison for NIFTY's weekly cycle. We keep bars timed 09:15 to 15:29, the regular session.
+
+We exclude seven short sessions per market (Muhurat trading, special Saturday sessions and the trading halt of 24 February 2021) and, for BANKNIFTY, days with fewer than 20 contracts, which removes a gap from 28 March to 30 April 2024 and a few expiry-roll days. That leaves 1,375 NIFTY days and 1,347 BANKNIFTY days.
+
+\subsection{Volume in lots}
+
+The vendor reports volume in units, not contracts. Lot sizes changed several times in the sample, so volume in units would show spurious breaks. We infer each expiry's lot size as the greatest common divisor of its bar volumes and divide by it. The inferred changes fall on the dates set by NSE circulars and the SEBI circular of 1 October 2024 on minimum contract sizes (Appendix~\ref{app:lots}), including the transition in which contracts listed before a change kept the old lot until they expired. On nine NIFTY expiry days between September and November 2023 the divisor came out as one, because a few bar volumes were not multiples of the lot; we use the lot in force (50) and flag those days.
+
+\subsection{Validation against NSE's daily records}
+
+Because the vendor is not an exchange, we check its data against NSE's daily F\&O bhavcopy on 45 market-days sampled across all years, including the nine flagged days (Table~\ref{tab:bhav}). Summed one-minute volume matches NSE's daily contracts traded within 1\% for 99.6\% of NIFTY and 98.4\% of BANKNIFTY contracts; the nine flagged days match at 99.0\%, which supports the lot correction. BANKNIFTY in 2021 is the weakest year, at 94.7\%. For prices, the bhavcopy's closing price is NSE's official close, which is not the last trade, so it is not a like-for-like comparison. NSE's newer file format, used from July 2024, also reports the last traded price; against it, the last one-minute close agrees within 0.5\% for 84\% of NIFTY and 90\% of BANKNIFTY contracts, over eight days per market. The residual differences are consistent with trades in the closing seconds that fall outside the last bar.
+
+\begin{table}[H]\centering\small
+\caption{Vendor data against NSE's daily bhavcopy, sampled days.}\label{tab:bhav}
+\resizebox{\linewidth}{!}{\input{tables/bhavcopy}}
+\end{table}
+
+\subsection{Moneyness buckets}
+
+For each contract and five-minute interval we measure moneyness as the percentage distance of the strike from the underlying at the start of the interval, signed so that positive means out of the money:
+\begin{equation}
+m = 100\left(\frac{K}{S_{\text{start}}}-1\right) \text{ for calls}, \qquad m = -100\left(\frac{K}{S_{\text{start}}}-1\right) \text{ for puts},
+\end{equation}
+where $S_{\text{start}}$ is the last underlying close before the interval begins. We group contracts into three buckets per option type: ATM ($|m|\le 0.5$), OTM1 ($0.5<m\le 1.5$) and OTM2 ($1.5<m\le 3$). The edges were set from trade density before any model was fitted: every 0.25\% band out to 6\% out of the money trades in almost every interval, while in-the-money strikes thin out beyond 1\%, so deeper in-the-money strikes are left out. On NIFTY the three buckets carry about 49\%, 25\% and 14\% of nearest-expiry volume; BANKNIFTY is similar. Every bucket trades in every five-minute interval of the sample, so zero-volume intervals do not arise at the bucket level.

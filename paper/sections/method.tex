@@ -1,0 +1,43 @@
+\section{Method}\label{sec:method}
+
+\subsection{Targets}
+
+Each trading day has 75 five-minute intervals. For bucket $b$, option type and interval $t$ we forecast two targets. Volume is
+\begin{equation}
+y^{\text{vol}}_{t} = \log\left(1+L_{t}\right),
+\end{equation}
+where $L_t$ is the number of lots traded in the bucket. The spread target applies the estimator of \citet{abdi2017} to consecutive traded minutes $\tau,\tau+1$ of the same contract, with $c$ the close and $\eta=(h+l)/2$ the mid-range:
+\begin{equation}
+\hat s^2 = 4\,\overline{(c_\tau-\eta_\tau)(c_\tau-\eta_{\tau+1})}, \qquad \hat s = \sqrt{\max(\hat s^2,0)},
+\end{equation}
+divided by the contract's volume-weighted price in the interval and then volume-weighted across the bucket's strikes. It is reported in basis points. Because it rests on bar ranges, the estimate is noisy; we treat it as the secondary target.
+
+\subsection{Information set and features}
+
+A forecast for interval $t$ at horizon $h\in\{1,3,6\}$ intervals (5, 15 and 30 minutes) is made at the start of interval $t-h+1$, so the last fully observed interval is $c=t-h$. Every feature uses data up to $c$ or calendar facts known in advance. An automated test scrambles every value after $c$ in all six series and checks that no feature changes; it fails if a one-interval leak is planted.
+
+The features fall into eight families: recent liquidity (lagged volume and spread, six-interval means, strikes traded, same-day mean); daily HAR terms (previous-day and five-day means); the time-of-day curve for the target interval (mean over the previous 20 days of the same kind, expiry or not); calendar and expiry (interval of day, day of week, days to expiry, expiry-day and event-day flags); the contract bucket; the underlying and VIX (last return, realised variance over one and six intervals, move since the open, VIX level); order flow (bulk-volume signed fraction, its six-interval mean, change in open interest); and the vendor's implied volatility with a missing flag. The signed fraction classifies each contract-interval's volume by $\Phi(r/\sigma)$, with $r$ the interval's log return and $\sigma$ the standard deviation of interval returns in the same bucket on the previous day \citep{easley2012}.
+
+\subsection{Benchmarks and model}
+
+The three benchmarks are the last observed value; the 20-day time-of-day curve, computed separately for expiry and non-expiry days; and a HAR regression of the target on its last value and its previous-day and five-day means, fitted by least squares for each series on the training window.
+
+The model is LightGBM \citep{ke2017} with an absolute-error objective, learning rate 0.05, 63 leaves, at least 200 observations per leaf, row and feature sampling of 0.8, and up to 2,000 trees with early stopping after 50 rounds. One model is fitted per market, target and horizon, pooling the six series with the bucket and option type as features.
+
+\subsection{Validation and tests}
+
+Models are trained walk-forward: for each test month from January 2022 to January 2026, the training window is the previous 12 months, of which the last month serves for early stopping. There are 49 test months for NIFTY and 48 for BANKNIFTY, whose April 2024 data are missing. February to July 2026 is a holdout, run once with the same procedure from a tagged commit.
+
+Accuracy is measured by mean absolute error (MAE). To test LightGBM against each benchmark we average the absolute-error differential per trading day across series and intervals, which absorbs intraday and cross-series dependence, and apply the \citet{diebold1995} test to the daily series with a \citet{newey1987} long-run variance and $\lfloor 4(T/100)^{2/9}\rfloor$ lags. The $p$-values are adjusted with \citet{holm1979} across each family of tests. For RQ2 the same models are refitted without the four order-flow features and compared in the same way.
+
+\subsection{Execution test}
+
+\paragraph{Parent orders.} At the start of every hour (09:15, 10:15, \dots) we open parent orders with 30- and 60-minute horizons in two contracts per option type: the listed strike nearest the underlying (ATM) and the strike nearest the centre of OTM1 ($\pm1\%$). The contract is fixed at the decision time. Each order is a buy or a sell of 1\% or 5\% of the average lots traded in the same kind of contract (same rule, start, horizon and type) over the previous 20 days, rounded to whole lots.
+
+\paragraph{Schedules.} At the start of each interval every schedule re-plans the remaining quantity across the remaining intervals in proportion to its weights. TWAP uses equal weights; the static curve uses the bucket's time-of-day curve; the forecast schedule uses the LightGBM volume forecasts made with the information available at that moment (the 5-minute forecast for the next interval, the 15-minute one for the two after, the 30-minute one up to six intervals ahead, and the curve scaled by the forecast-to-curve ratio beyond that); and the oracle uses the contract's realised volume, as a bound that no real schedule can reach.
+
+\paragraph{Fills.} An interval's quantity is worked evenly across its five minutes. A minute fills at most 10\% of that minute's traded lots, at the bar's typical price $(h+l+c)/3$; a minute with no trades fills nothing; unfilled quantity carries forward. Any residual at the end crosses in the last minute at its high (buys) or low (sells). Buys and sells fill the same quantities at the same minutes, differing only in that final cross.
+
+\paragraph{Scores.} The headline is slippage of the order's average price $\bar P$ against the contract's realised VWAP over the horizon (from typical prices), $10^4\cdot\text{sign}\cdot(\bar P-\text{VWAP})/\text{VWAP}$ in basis points, summarised by mean absolute value and RMSE, with the signed mean as a bias check. We also report slippage in rupees per lot, implementation shortfall against the last traded price before the decision, statutory costs (securities transaction tax, exchange charges, SEBI fee, stamp duty and GST, dated by trade day from the relevant circulars, excluding brokerage), and the share of each order filled by the final cross. The forecast schedule is compared with each other schedule order by order, and 95\% intervals come from 2,000 bootstrap resamples of trading days. A 20\% cap is a pre-registered sensitivity.
+
+\paragraph{Exploratory analyses.} After the walk-forward results were seen we added four analyses, logged as exploratory and reported after the pre-registered results: order sizes based on the 20-day median instead of the mean; median absolute slippage beside the means; the last-traded-price check against the bhavcopy; and LightGBM feature importance.

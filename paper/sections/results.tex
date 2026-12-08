@@ -1,0 +1,82 @@
+\section{Results}\label{sec:results}
+
+\subsection{Forecast accuracy (RQ1)}
+
+LightGBM has the lowest error in every market, target and horizon (Table~\ref{tab:mae}). For volume the best benchmark is HAR in all six cases, and LightGBM cuts its error by 13--15\% at 5 minutes, 18--20\% at 15 minutes and 23--24\% at 30 minutes: the gain grows with the horizon, as the benchmarks lean on the last observation and the model draws on the calendar and the underlying. For the spread estimate the best benchmark is the time-of-day curve, and the gain is smaller, 14--19\% on NIFTY and 6--7\% on BANKNIFTY. All twelve differences are significant after Holm correction (Table~\ref{tab:dm}).
+
+The time-of-day curve is a weak benchmark for BANKNIFTY volume, with three times the error of the others. That reflects the monthly cycle: volume swings with days to expiry, which a 20-day curve averages away. Because every comparison is made against the best benchmark, this does not flatter the model.
+
+\begin{table}[H]\centering\small
+\caption{Mean absolute error over all walk-forward test months. Volume in log(1+lots); spread in bps. Best benchmark in italics.}\label{tab:mae}
+\resizebox{\linewidth}{!}{\input{tables/forecast_mae}}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{LightGBM against the best benchmark: Diebold--Mariano tests on daily mean loss differentials, Holm-adjusted.}\label{tab:dm}
+\resizebox{0.9\linewidth}{!}{\input{tables/forecast_dm}}
+\end{table}
+
+\subsection{Order flow (RQ2)}
+
+Removing the signed-volume and open-interest features raises volume error by about 1.1\% at 5 minutes on both markets, and less at longer horizons (Table~\ref{tab:rq2}). The effect is significant for volume at 5 and 15 minutes on both markets and for the NIFTY spread at 5 minutes, and absent elsewhere. Feature importance tells the same story (Table~\ref{tab:imp}): order-flow features carry 1.5--5\% of the gain, against about 70\% for recent volume in the volume models. At one-minute resolution, signed volume adds a small, real improvement at the shortest horizons and nothing beyond.
+
+\begin{table}[H]\centering\small
+\caption{RQ2: rise in MAE when the order-flow features are removed.}\label{tab:rq2}
+\resizebox{0.8\linewidth}{!}{\input{tables/rq2}}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Share of LightGBM gain by feature family (\%), last training window, averaged over horizons. Descriptive only.}\label{tab:imp}
+\resizebox{0.85\linewidth}{!}{\input{tables/importance}}
+\end{table}
+
+\subsection{Execution cost (RQ3)}
+
+Table~\ref{tab:exec} summarises the execution test with the pre-registered 10\% cap. Absolute slippage is large, around 230--260~bps on the mean and roughly half that on the median, because option prices move a great deal within 30--60 minutes and cheap out-of-the-money contracts move most in percentage terms; the signed means are small, so slippage is not one-sided. The schedules rank the same way on both statistics.
+
+\begin{table}[H]\centering\small
+\caption{Execution test, 10\% cap. Slippage against the horizon VWAP in bps unless stated; costs are statutory charges in bps of premium.}\label{tab:exec}
+\resizebox{\linewidth}{!}{\input{tables/exec_cap10_summary}}
+\end{table}
+
+On NIFTY the forecast schedule beats TWAP by 26~bps and the static curve by 6~bps, with day-bootstrap intervals well away from zero (Table~\ref{tab:paired}), and captures 16\% of the gap between TWAP and the oracle. On BANKNIFTY it beats TWAP by 6~bps but its advantage over the static curve, 0.6~bps, is not significant. The pattern is the same with a 20\% cap (Appendix~\ref{app:robust}).
+
+\begin{table}[H]\centering\small
+\caption{Forecast schedule minus each other schedule: mean absolute slippage (bps), 95\% intervals from resampling trading days.}\label{tab:paired}
+\resizebox{0.75\linewidth}{!}{\input{tables/exec_cap10_paired}}
+\end{table}
+
+The BANKNIFTY result is shaped by how orders are sized. About half of each BANKNIFTY order is filled by the final cross, against 10\% on NIFTY, so the schedules have little room to differ. Orders are sized at a share of the 20-day mean volume, and monthly volume spikes near expiry inflate that mean (it is about twenty times the median). In an exploratory analysis that sizes orders from the 20-day median instead, the final cross falls to 17\% and the forecast schedule beats the static curve on BANKNIFTY by 2.7~bps, with an interval that excludes zero (Appendix~\ref{app:robust}). We report the pre-registered result as the finding and the exploratory one as its likely explanation.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.75\linewidth]{figures/rq3_paired.png}
+\caption{Forecast schedule minus each other schedule, mean absolute slippage, with 95\% day-bootstrap intervals.}\label{fig:paired}
+\end{figure}
+
+\subsection{The September 2025 expiry change (RQ4)}
+
+When NIFTY's weekly expiry moved from Thursday to Tuesday in September 2025, LightGBM's error over the first four weeks rose by 9--11\%, against 5--8\% for HAR (Table~\ref{tab:rq4}, Figure~\ref{fig:rq4}). LightGBM returned to its pre-break band within two to three weeks; HAR, which degraded less, within zero to two. The flexible model leans on calendar structure, which carries 10--21\% of its gain, and that structure is exactly what the change broke. Monthly retraining with a 12-month window was enough to restore accuracy quickly.
+
+\begin{table}[H]\centering\small
+\caption{NIFTY volume error around the move to Tuesday expiry. Degraded: first four weeks above the pre-break mean plus one standard deviation.}\label{tab:rq4}
+\resizebox{0.85\linewidth}{!}{\input{tables/rq4}}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/rq4_weekly_mae.png}
+\caption{Weekly MAE of NIFTY volume forecasts, 12 weeks either side of the September 2025 change.}\label{fig:rq4}
+\end{figure}
+
+\subsection{Holdout, February to July 2026}
+
+\pend{one paragraph comparing holdout results with the walk-forward; fill from notes/results\_log.md}
+
+\begin{table}[H]\centering\small
+\caption{Holdout forecast accuracy, February--July 2026 (run once).}\label{tab:holdf}
+\resizebox{0.8\linewidth}{!}{\input{tables/holdout_forecast}}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Holdout execution test, 10\% cap: forecast schedule minus each other schedule.}\label{tab:holde}
+\resizebox{0.75\linewidth}{!}{\input{tables/holdout_exec_paired}}
+\end{table}
