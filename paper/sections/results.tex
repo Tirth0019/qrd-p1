@@ -49,7 +49,7 @@ On NIFTY the forecast schedule's deviation from VWAP is 26~bps smaller than TWAP
 What closer tracking is worth depends on the side of the order. Buys and sells fill the same quantities at the same minutes, so pooling them hides the direction of the deviation. Split by side (Table~\ref{tab:side}), all three real schedules fill below VWAP on average: buys gain and sells lose relative to the benchmark. The forecast schedule fills closest to VWAP, so against TWAP it costs NIFTY buyers 8.7~bps and saves NIFTY sellers 9.7~bps; pooled over both sides, its signed slippage (16.3~bps) is almost the same as TWAP's (16.8~bps). The value of the forecasts is therefore in VWAP tracking, which matters to a desk benchmarked to VWAP or quoting a VWAP guarantee, not in a lower expected cost for a given side. The fill below VWAP is common to the three schedules, so it does not affect their ranking; it is not an artefact of the final cross, which pushes buy prices up, not down.
 
 \begin{table}[H]\centering\small
-\caption{Signed deviation from VWAP by side (bps), 10\% cap. Negative is favourable for buys, positive is unfavourable for sells.}\label{tab:side}
+\caption{Signed deviation from VWAP by side (bps), 10\% cap. Positive is unfavourable for both sides.}\label{tab:side}
 \resizebox{0.8\linewidth}{!}{\input{tables/exec_by_side}}
 \end{table}
 
