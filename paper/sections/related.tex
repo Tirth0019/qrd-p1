@@ -8,6 +8,6 @@
 
 \paragraph{Order flow.} Order-flow imbalance predicts short-horizon price changes \citep{cont2014}. Without trade signs, bulk volume classification \citep{easley2012} splits each bar's volume into buyer- and seller-initiated parts from the standardised price change, which we use to build signed-volume features.
 
-\paragraph{Execution.} \citet{almgren2000} set out the trade-off between impact and timing risk that motivates slicing. Our test is narrower: it holds the participation cap fixed and asks only whether better volume forecasts place child orders at better prices.
+\paragraph{Execution.} \citet{almgren2000} set out the trade-off between impact and timing risk that motivates slicing. Our test is narrower: it holds the participation cap fixed and asks only whether better volume forecasts make an order's average price track VWAP more closely.
 
 \paragraph{Evaluation.} We compare forecasts with the test of \citet{diebold1995}, using the long-run variance estimator of \citet{newey1987}, control the family-wise error rate with \citet{holm1979}, and resample whole trading days in a block bootstrap \citep{kunsch1989}. Our pre-registration follows the case made by \citet{harvey2017} for fixing tests before seeing data in empirical finance.

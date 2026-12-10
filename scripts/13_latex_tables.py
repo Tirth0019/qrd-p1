@@ -36,6 +36,10 @@ def write(name, body):
 
 
 def pending(name, what):
+    # never overwrite a real table with a PENDING box: keep the existing file if there is one
+    if (P / f"{name}.tex").exists() and "PENDING" not in (P / f"{name}.tex").read_text(encoding="utf-8"):
+        print(f"  kept existing paper/tables/{name}.tex (source missing: {what})")
+        return
     write(name, "\\fbox{\\parbox{0.9\\linewidth}{\\textbf{PENDING:} " + what + "}}\n")
 
 
@@ -190,6 +194,27 @@ if p.exists():
     write("exec_by_size", tabular("lrrlrc", ["Market", "Size", "Horizon (min)", "Comparison", "Diff. (bps)", "95\\% CI"], rows))
 else:
     pending("exec_by_size", "run 07\\_execution.py")
+
+# RQ3: signed slippage by side (buys and sells fill alike, so pooling hides the direction)
+p = T / "exec_cuts_cap10.csv"
+if p.exists():
+    c = pd.read_csv(p)
+    for col in ("signed_slip_bps", "mean_abs_slip_bps"):
+        c["w_" + col] = c[col] * c["orders"]
+    g = c.groupby(["market", "side", "schedule"])[["w_signed_slip_bps", "w_mean_abs_slip_bps", "orders"]].sum()
+    g["signed"] = g["w_signed_slip_bps"] / g["orders"]
+    rows = []
+    for mkt in ("NIFTY", "BANKNIFTY"):
+        for side in ("buy", "sell"):
+            if (mkt, side) not in g.index.droplevel(2):
+                continue
+            r = g.loc[(mkt, side)]["signed"]
+            rows.append(f"{mkt if side == 'buy' else ''} & {side.capitalize()} & " +
+                        " & ".join(f(r.get(k), 1) for k in ("forecast", "static", "twap", "oracle")) +
+                        f" & {f(r.get('forecast') - r.get('twap'), 1)} \\\\")
+    write("exec_by_side", tabular("llrrrrr", ["Market", "Side", "Forecast", "Static", "TWAP", "Oracle", "Forecast $-$ TWAP"], rows))
+else:
+    pending("exec_by_side", "exec_cuts_cap10.csv")
 
 # Appendix: half-spread cost sensitivity (pre-registered secondary)
 p = T / "exec_paired_hs_cap10.csv"
