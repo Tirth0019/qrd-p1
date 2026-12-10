@@ -2,7 +2,19 @@
 
 The design was fixed on 8 December 2026 in a dated note and in the configuration file, before any model was trained. The note's change log is reproduced here word for word; every change made afterwards is in it, with its date and reason.
 
-\checkme{paste the change log from notes/preregistration.md here verbatim, so the two are identical; then delete this marker}
+\begin{itemize}
+\item 8 Dec 2026: LightGBM objective (L1, absolute error), row sampling 0.8 and feature sampling 0.8 moved from code into config.yaml. These values were already in the code before any model ran; this records them and changes nothing.
+\item 8 Dec 2026: n\_estimators raised from 500 to 2000, after the one-month sanity check (NIFTY, June 2022) showed the h=1 volume model stopping at 494 of 500 trees, i.e. capped rather than early-stopped. Decided before the full walk-forward run; no other setting changed. June 2022 is a walk-forward test month and is reported with all others.
+\item 8 Dec 2026: BANKNIFTY has no data for April 2024 (the 28 Mar to 30 Apr gap), so April 2024 has no test month and the May 2024 model had no early-stopping month. For that model only, early stopping uses the latest month with data (March 2024), which then leaves the fitting set. Found when the full run failed; NIFTY is unaffected and was not re-run.
+\item 9 Dec 2026, implementation details fixed after the walk-forward error figures were seen, but before any significance test or execution result:\\
+  (a) Diebold–Mariano tests use the loss differential averaged per trading day across series and intervals, with Newey–West lags floor(4(T/100)\textasciicircum{}(2/9)).\\
+  (b) Parent-order size uses the 20-day average traded lots of the same kind of contract (the strike chosen by the same rule on each earlier day, same start, horizon and type), since weekly contracts change every week. Calls and puts are both traded.\\
+  (c) The forecast schedule uses the h=1, 3 and 6 forecasts for intervals 1, 2–3 and 4–6 ahead. Beyond 6 intervals it uses the time-of-day curve scaled by the forecast/curve ratio at the sixth interval, so it never uses information from after the decision time.\\
+  (d) Statutory costs exclude brokerage. Child orders above the freeze limit would be split at the same price, which doesn't change fills in this model.
+\item 9 Dec 2026, RQ4 measurement rule, fixed before RQ4 was run: pre-break level = mean weekly MAE over the 12 weeks before 1 Sep 2025; band = that mean + 1 SD of those weeks. Degradation = mean MAE over the first 4 post-break weeks above the band; if not, RQ4 reports ``no measurable degradation''. Weeks to recover = weeks from the break to the start of the first 4-week window whose rolling-mean MAE stays inside the band for 4 consecutive windows. Reported for LightGBM and HAR, NIFTY volume, h = 1, 3, 6.
+\item 9 Dec 2026, exploratory analyses added after the walk-forward execution and bhavcopy results were seen. These are not pre-registered tests and are reported after the pre-registered results. (e) Sizing sensitivity: parent size from the 20-day median instead of the mean, because about 52\% of BANKNIFTY quantity filled by the final cross under the mean rule. (f) Median absolute slippage (bps and Rs per lot) reported beside the means, because slippage is heavy-tailed. (g) Price validation against LastPric on UDiFF-format bhavcopy days, because the bhavcopy close is NSE's official closing price, not the last trade; the older format has no last-price column. (h) LightGBM gain importance on the last training window, descriptive only.
+\item \checkme{10 Dec 2026 entry (i)--(iv): add to notes/preregistration.md and here, word for word}
+\end{itemize}
 
 \section{Lot sizes}\label{app:lots}
 
