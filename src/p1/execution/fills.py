@@ -28,6 +28,7 @@ def simulate(bars, k0, n, Q, schedule, ctx, cap):
     vol, tp = bars["vol"], bars["tp"]
     R = int(Q)
     filled, value = 0, 0.0
+    per_int = np.zeros(n)
     for i in range(n):
         k = k0 + i
         if R <= 0:
@@ -47,7 +48,9 @@ def simulate(bars, k0, n, Q, schedule, ctx, cap):
             R -= q
             filled += q
             value += q * tp[t]
+            per_int[i] += q
     cross = R
+    per_int[n - 1] += cross
     last_t = (k0 + n) * MIN_PER_INT - 1
     fallback = False
     t_cross = last_t
@@ -61,4 +64,4 @@ def simulate(bars, k0, n, Q, schedule, ctx, cap):
             t_cross = k0 * MIN_PER_INT + before[-1] if len(before) else last_t
     return {"Q": int(Q), "filled": filled, "value": value, "cross": cross,
             "cross_buy": bars["high"][t_cross], "cross_sell": bars["low"][t_cross],
-            "fallback": fallback and cross > 0}
+            "fallback": fallback and cross > 0, "per_int": per_int}

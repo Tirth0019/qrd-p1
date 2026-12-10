@@ -24,7 +24,10 @@ def _forecast_ctx(market, fdir=None):
     for c in ["tod"] + [f"fc{h}" for h in HS]:
         ctx[c] = np.expm1(ctx[c].clip(lower=0))
     ctx["date"] = pd.to_datetime(ctx["date"])
-    return ctx
+    # realised bar-based spread estimate of the bucket (observed data, for the half-spread sensitivity)
+    sp = pd.read_parquet(DATA / f"targets_{market}.parquet", columns=["date", "k", "type", "bucket", "spread_rel"])
+    sp["date"] = pd.to_datetime(sp["date"])
+    return ctx.merge(sp.rename(columns={"spread_rel": "sp"}), on=["date", "k", "type", "bucket"], how="left")
 
 
 def _arr(df, col):
@@ -46,10 +49,13 @@ def _day_job(args):
             continue
         real = bars["vol"].reshape(N_INT, 5).sum(1)
         ctx = {"tod": fc["tod"], "fc": {h: fc[f"fc{h}"] for h in HS}, "real": real}
+        sp_h = fc["sp"][sp["k0"]:sp["k0"] + sp["n"]]
+        sp_h = np.where(np.isfinite(sp_h), sp_h, np.nanmean(sp_h) if np.isfinite(sp_h).any() else np.nan)
         for pct, base_vol in sizes.get((sp["k0"], sp["n"], sp["kind"], sp["type"]), {}).items():
             Q = max(1, int(round(pct / 100 * base_vol)))
             for sch in SCHEDULES:
                 r = simulate(bars, sp["k0"], sp["n"], Q, sch, ctx, cap)
+                hs_bps = float((r["per_int"] * 0.5 * sp_h).sum() / Q * 1e4)
                 for side, sign in (("buy", 1), ("sell", -1)):
                     px_cross = r["cross_" + side]
                     value = r["value"] + r["cross"] * px_cross
@@ -64,7 +70,8 @@ def _day_job(args):
                                  "arrival": sp["arrival"], "lot": lot,
                                  "slip_bps": slip, "slip_rs_lot": sign * (P - sp["vwap"]) * lot,
                                  "is_bps": isb, "cost_bps": cost_bps, "net_bps": slip + cost_bps,
-                                 "cross_share": r["cross"] / Q, "fallback": r["fallback"]})
+                                 "cross_share": r["cross"] / Q, "fallback": r["fallback"],
+                                 "hs_bps": hs_bps, "net_hs_bps": slip + cost_bps + hs_bps})
     return rows
 
 
@@ -115,7 +122,7 @@ def run_market(market, months, cap, workers=4, fdir=None, sizing="mean"):
             continue
         specs, cache, lot = day_inputs[date]
         fd = fgroups[date]
-        fctx = {(t, b): {c: _arr(gb, c) for c in ["tod"] + [f"fc{h}" for h in HS]}
+        fctx = {(t, b): {c: _arr(gb, c) for c in ["tod", "sp"] + [f"fc{h}" for h in HS]}
                 for (t, b), gb in fd.groupby(["type", "bucket"])}
         hd = hv[hv["date"] == date]
         sizes = {}

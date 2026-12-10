@@ -18,6 +18,7 @@ def summarize(o, by=("schedule",)):
                  cost_bps=("cost_bps", "mean"),
                  net_bps=("net_bps", "mean"),
                  cross_share=("cross_share", "mean"),
+                 **({"half_spread_bps": ("hs_bps", "mean")} if "hs_bps" in o.columns else {}),
                  fallback_rate=("fallback", "mean")).reset_index()
 
 

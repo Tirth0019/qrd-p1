@@ -1,19 +1,34 @@
 \section{Pre-registration and changes}\label{app:prereg}
 
-The design was fixed on 8 December 2026 in a dated note and in the configuration file, before any model was trained. Changes made afterwards, each logged with its date and reason:
-\begin{enumerate}\itemsep0pt
-\item LightGBM objective (absolute error) and sampling rates (0.8) moved from code into the configuration file; values unchanged.
-\item Maximum trees raised from 500 to 2,000 after a one-month sanity check (NIFTY, June 2022) showed one model stopping at the cap; decided before the full walk-forward run.
-\item Implementation details fixed after the walk-forward error figures were seen but before any significance test or execution result: daily aggregation for the Diebold--Mariano tests; order sizing on the same kind of contract; the forecast schedule beyond six intervals; costs excluding brokerage.
-\item RQ4 measurement rule fixed before RQ4 was run.
-\item Four exploratory analyses added after the walk-forward execution and bhavcopy results were seen (Section~\ref{sec:method}).
-\end{enumerate}
+The design was fixed on 8 December 2026 in a dated note and in the configuration file, before any model was trained. The note's change log is reproduced here word for word; every change made afterwards is in it, with its date and reason.
+
+\checkme{paste the change log from notes/preregistration.md here verbatim, so the two are identical; then delete this marker}
 
 \section{Lot sizes}\label{app:lots}
 
-\checkme{insert the table from ref/lot\_sizes.csv with circular numbers; four NSE circular numbers still to find}
+Lot sizes are inferred from the bar volumes of each expiry (Section~\ref{sec:data}) and checked against the sources below.
+
+\begin{table}[H]\centering\small
+\caption{Lot sizes by expiry range and their sources.}
+\resizebox{\linewidth}{!}{\input{tables/lots}}
+\end{table}
 
 \section{Robustness}\label{app:robust}
+
+\begin{table}[H]\centering\small
+\caption{Root mean squared error over all walk-forward test months (pre-registered). Volume in log(1+lots); spread in bps.}\label{tab:rmse}
+\resizebox{0.9\linewidth}{!}{\input{tables/forecast_rmse}}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Forecast schedule minus TWAP and the static curve by pre-registered order size and horizon: mean absolute slippage (bps), 10\% cap, 95\% day-bootstrap intervals.}\label{tab:bysize}
+\resizebox{0.8\linewidth}{!}{\input{tables/exec_by_size}}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Half-spread cost sensitivity (pre-registered): mean half-spread cost of each schedule's fills (bps), and forecast minus TWAP and static with 95\% day-bootstrap intervals. Walk-forward, 10\% cap.}\label{tab:hs}
+\resizebox{\linewidth}{!}{\input{tables/exec_half_spread}}
+\end{table}
 
 \begin{table}[H]\centering\small
 \caption{Execution test with a 20\% cap: forecast schedule minus each other schedule (bps).}

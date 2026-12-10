@@ -165,6 +165,59 @@ if p.exists():
 else:
     pending("importance", "run 12\\_importance.py")
 
+# Appendix: RMSE (pre-registered alongside MAE)
+p = T / "forecast_mae.csv"
+if p.exists():
+    m = pd.read_csv(p)
+    piv = m.pivot_table(index=["market", "target", "h"], columns="model", values="rmse").reset_index()
+    rows = []
+    for _, r in piv.iterrows():
+        d = 3 if r["target"] == "y_vol" else 1
+        rows.append(f"{r['market']} & {TG[r['target']]} & {r['h'] * 5} & " +
+                    " & ".join(f(r.get(c), d) for c in ("last", "tod", "har", "lgbm", "lgbm_abl")) + " \\\\")
+    write("forecast_rmse", tabular("llrrrrrr", ["Market", "Target", "Horizon (min)", "Last value", "Time of day", "HAR", "LightGBM", "No flow"], rows))
+else:
+    pending("forecast_rmse", "run 06\\_evaluate.py")
+
+# Appendix: paired differences by pre-registered order size and horizon
+p = T / "exec_paired_by_size_cap10.csv"
+if p.exists():
+    b = pd.read_csv(p)
+    b = b[b["vs"].isin(["twap", "static"])]
+    b = b.sort_values(["market", "size_pct", "n", "vs"], key=lambda c: c.map({"NIFTY": 0, "BANKNIFTY": 1, "twap": 0, "static": 1}) if c.name in ("market", "vs") else c)
+    rows = [f"{r['market']} & {r['size_pct']:g}\\% & {int(r['n']) * 5} & Forecast $-$ {SCHED[r['vs']]} & {f(r['mean_diff'], 1)} & [{f(r['ci_lo'], 1)}, {f(r['ci_hi'], 1)}] \\\\"
+            for _, r in b.iterrows()]
+    write("exec_by_size", tabular("lrrlrc", ["Market", "Size", "Horizon (min)", "Comparison", "Diff. (bps)", "95\\% CI"], rows))
+else:
+    pending("exec_by_size", "run 07\\_execution.py")
+
+# Appendix: half-spread cost sensitivity (pre-registered secondary)
+p = T / "exec_paired_hs_cap10.csv"
+if p.exists() and (T / "exec_summary_cap10.csv").exists():
+    s = pd.read_csv(T / "exec_summary_cap10.csv")
+    pr = pd.read_csv(p)
+    rows = []
+    for mkt in ("NIFTY", "BANKNIFTY"):
+        g = s[s["market"] == mkt].set_index("schedule")
+        if "half_spread_bps" not in g:
+            continue
+        cells = " & ".join(f(g.loc[k, "half_spread_bps"], 1) if k in g.index else "--" for k in ("forecast", "static", "twap", "oracle"))
+        d = pr[(pr["market"] == mkt)].set_index("vs")
+        dd = " & ".join(f"{f(d.loc[k, 'mean_diff'], 2)} [{f(d.loc[k, 'ci_lo'], 2)}, {f(d.loc[k, 'ci_hi'], 2)}]" if k in d.index else "--" for k in ("twap", "static"))
+        rows.append(f"{mkt} & {cells} & {dd} \\\\")
+    write("exec_half_spread", tabular("lrrrrcc", ["Market", "Forecast", "Static", "TWAP", "Oracle", "Forecast $-$ TWAP", "Forecast $-$ static"], rows))
+else:
+    pending("exec_half_spread", "run 07\\_execution.py (with the half-spread update)")
+
+# Appendix B: lot sizes from ref/lot_sizes.csv
+p = ROOT / "ref" / "lot_sizes.csv"
+if p.exists():
+    L = pd.read_csv(p).fillna("")
+    esc = lambda x: str(x).replace("_", "\\_").replace("&", "\\&").replace("%", "\\%")
+    rows = [f"{r['market']} & {r['expiry_from']} & {r['expiry_to']} & {int(r['lot'])} & {esc(r['circular']) or '(in force at sample start)'} \\\\"
+            for _, r in L.iterrows()]
+    write("lots", tabular("llllp{7.5cm}", ["Market", "First expiry", "Last expiry", "Lot", "Source"], rows))
+
 for fig in ("rq1_rel_mae.png", "rq3_paired.png", "rq4_weekly_mae.png", "importance.png"):
     if (F / fig).exists():
         shutil.copy(F / fig, ROOT / "paper" / "figures" / fig)

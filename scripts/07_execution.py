@@ -44,7 +44,11 @@ if __name__ == "__main__":
                       seed=CFG["execution"]["bootstrap"]["seed"])
     pr_size = score.paired(o, by=("market", "size_pct", "n"), reps=500,
                            seed=CFG["execution"]["bootstrap"]["seed"])
-    for name, df in [("exec_summary", s), ("exec_cuts", cuts), ("exec_paired", pr), ("exec_paired_by_size", pr_size)]:
+    out = [("exec_summary", s), ("exec_cuts", cuts), ("exec_paired", pr), ("exec_paired_by_size", pr_size)]
+    if "hs_bps" in o.columns:   # pre-registered secondary sensitivity: half-spread cost of each schedule's fills
+        out.append(("exec_paired_hs", score.paired(o, metric="hs_bps", by=("market",),
+                    reps=CFG["execution"]["bootstrap"]["reps"], seed=CFG["execution"]["bootstrap"]["seed"])))
+    for name, df in out:
         df.to_csv(T / f"{name}_{tag}.csv", index=False)
     (T / f"exec_summary_{tag}.md").write_text(s.round(2).to_markdown(index=False), encoding="utf-8")
     (T / f"exec_paired_{tag}.md").write_text(pr.round(3).to_markdown(index=False), encoding="utf-8")
