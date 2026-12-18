@@ -1,6 +1,6 @@
 \section{Introduction}
 
-An execution desk that must buy or sell a large option position rarely trades it at once. It slices the parent order into child orders and spreads them over minutes, trading more when the market is liquid and less when it is thin. How well it does depends on how well it anticipates intraday liquidity. A growing literature applies machine learning to forecast volume and spreads, but most of it stops at statistical accuracy. Whether a lower forecast error translates into better execution is usually assumed rather than measured.
+An execution desk that must buy or sell a large option position rarely trades it at once. It slices the parent order into child orders and spreads them over minutes, trading more when the market is liquid and less when it is thin. How well it does depends on how well it anticipates intraday liquidity. A growing literature applies machine learning to forecast intraday volume \citep{chen2016,cucuringu2025}, but most of it stops at statistical accuracy. Whether a lower forecast error translates into better execution is usually assumed rather than measured.
 
 This paper measures it for NSE index options. The setting matters: NSE's derivatives activity is concentrated in index options, and above all in NIFTY's weekly contracts. Liquidity in these contracts has a strong intraday and expiry-cycle structure, and the exchange has changed the rules that shape it several times in our sample: lot sizes, the expiry weekday, and the number of weekly contracts.
 
