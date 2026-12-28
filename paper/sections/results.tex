@@ -64,7 +64,7 @@ The BANKNIFTY result is shaped by how orders are sized. About half of each BANKN
 
 \subsection{The September 2025 expiry change (RQ4)}
 
-When NIFTY's weekly expiry moved from Thursday to Tuesday in September 2025, LightGBM's error over the first four weeks rose by 9--11\%, against 5--8\% for HAR (Table~\ref{tab:rq4}, Figure~\ref{fig:rq4}). LightGBM returned to its pre-break band within two to three weeks; HAR, which degraded less, within zero to two. The flexible model leans on calendar structure: in the NIFTY volume model, the calendar and expiry features and the time-of-day curve carry 18\% of the gain (Table~\ref{tab:imp}), and that structure is exactly what the change broke. Monthly retraining with a 12-month window was enough to restore accuracy quickly. BANKNIFTY cannot serve as an untreated control for this break, because its monthly expiry moved to Tuesday at the same time.
+When NIFTY's weekly expiry moved from Thursday to Tuesday in September 2025, LightGBM's error over the first four weeks rose by 9--11\%, against 5--8\% for HAR (Table~\ref{tab:rq4}, Figure~\ref{fig:rq4}). LightGBM returned to its pre-break band within two to three weeks; HAR, which degraded less, within zero to two. The flexible model leans on calendar structure: in the NIFTY volume model, the calendar and expiry features and the time-of-day curve carry 18\% of the gain (Table~\ref{tab:imp}), and that structure is exactly what the change broke. An exploratory retraining without the expiry-calendar features supports this at 15 and 30 minutes but not at 5 (Section~\ref{sec:robust}). Monthly retraining with a 12-month window was enough to restore accuracy quickly. BANKNIFTY cannot serve as an untreated control for this break, because its monthly expiry moved to Tuesday at the same time.
 
 \begin{table}[H]\centering\small
 \caption{NIFTY volume error around the move to Tuesday expiry. Degraded: first four weeks above the pre-break mean plus one standard deviation.}\label{tab:rq4}
@@ -75,6 +75,25 @@ When NIFTY's weekly expiry moved from Thursday to Tuesday in September 2025, Lig
 \includegraphics[width=\linewidth]{figures/rq4_weekly_mae.png}
 \caption{Weekly MAE of NIFTY volume forecasts, 12 weeks either side of the September 2025 change.}\label{fig:rq4}
 \end{figure}
+
+\subsection{Robustness checks (exploratory)}\label{sec:robust}
+
+Five further checks were specified in the change log on 28 December 2026, after the holdout and before they were run (Appendix~\ref{app:prereg}). They use the walk-forward months only; the holdout was not rerun, and no pre-registered result changes.
+
+\paragraph{Is the execution gain about machine learning?} A schedule built by the same rule but driven by the HAR forecasts tracks VWAP no better than TWAP: the difference is $-0.5$~bps [$-2.5$, 1.6] on NIFTY and 1.1~bps [$-0.1$, 2.5] on BANKNIFTY, and it is clearly worse than the static curve, by 19.3 and 6.7~bps (Table~\ref{tab:har}). The LightGBM schedule beats it by 25.7~bps on NIFTY and 7.2~bps on BANKNIFTY. HAR is the best volume benchmark on forecast error, yet as a schedule it captures none of the TWAP-to-oracle gain. A schedule needs the shape of volume across the coming intervals, and HAR, built from the last interval and daily averages, has no intraday shape; the time-of-day curve has the shape but not the day's level, and LightGBM has both. Lower forecast error alone is therefore not what matters for execution: the gain comes from forecasts that capture the intraday profile.
+
+\begin{table}[H]\centering\small
+\caption{Exploratory: schedule driven by HAR forecasts. Differences in mean absolute deviation from VWAP (bps), 10\% cap, 95\% day-bootstrap intervals.}\label{tab:har}
+\resizebox{0.7\linewidth}{!}{\input{tables/rob_har}}
+\end{table}
+
+\paragraph{Does the non-linear model matter?} Ridge regression on the same features and windows beats the best benchmark for volume in every case, by 8--17\%, but LightGBM beats ridge in all twelve cases, by 6--11\% for volume and 5--16\% for the spread estimate, each significant after Holm correction (Appendix Table~\ref{tab:ridge}). For the NIFTY spread at 15 and 30 minutes, ridge is no better than the time-of-day curve. The ridge comparison is computed on the rows for which every model has a forecast, so its LightGBM figures for BANKNIFTY differ slightly from Table~\ref{tab:mae} (0.383 against 0.384 at 5 minutes).
+
+\paragraph{Wider resampling blocks.} Resampling trading weeks instead of trading days changes the width of the execution intervals by a factor of 0.64--1.36 and no conclusion: every difference that excluded zero still does, and the BANKNIFTY comparison with the static curve remains insignificant, [$-1.9$, 0.9]~bps (Appendix Table~\ref{tab:weekly}).
+
+\paragraph{Calendar features and the expiry change.} Retraining the NIFTY volume models without the three expiry-calendar features (day of week, days to expiry, expiry-day flag) tests the explanation offered for RQ4. The hypothesis, fixed before the run, was that the model without them would jump less after the September 2025 change. It is supported at 15 and 30 minutes, where the jump falls from 10.6\% and 10.4\% to 9.0\% and 7.0\%, close to HAR's 7.3\% and 7.8\%, but not at 5 minutes (9.5\% against 9.1\%) (Appendix Table~\ref{tab:nocal}). The calendar features thus account for much of the extra degradation at longer horizons; at the shortest horizon it comes from elsewhere.
+
+\paragraph{Error in lots.} Measured in lots rather than logs, LightGBM's mean absolute error is 15--23\% below the best benchmark on NIFTY and 8--28\% on BANKNIFTY, and its median error is the lowest in every case (Appendix Table~\ref{tab:level}). Its mean error is 28--36\% of mean bucket volume on NIFTY and 31--40\% on BANKNIFTY. Because the model forecasts log volume, its back-transformed forecast estimates the median rather than the mean, so these figures are conservative for an error in lots.
 
 \subsection{Holdout, February to July 2026}
 

@@ -60,3 +60,23 @@ Lot sizes are inferred from the bar volumes of each expiry (Section~\ref{sec:dat
 \caption{Exploratory: median sizing, forecast schedule minus each other schedule (bps).}
 \resizebox{0.75\linewidth}{!}{\input{tables/exec_median_paired}}
 \end{table}
+
+\begin{table}[H]\centering\small
+\caption{Exploratory: ridge regression on the same features and windows. MAE on rows forecast by every model; volume in log(1+lots), spread in bps; Holm-adjusted $p$ for LightGBM against ridge.}\label{tab:ridge}
+\resizebox{\linewidth}{!}{\input{tables/rob_ridge}}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Exploratory: execution comparisons with 95\% intervals from resampling trading days and trading weeks. Width ratio = week interval width / day interval width.}\label{tab:weekly}
+\resizebox{\linewidth}{!}{\input{tables/rob_weekly}}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Exploratory: NIFTY volume error around the September 2025 change, with and without the expiry-calendar features. All three models over the same 12 weeks after the change, so weeks to recover are capped at 12 and can differ slightly from Table~\ref{tab:rq4}.}\label{tab:nocal}
+\resizebox{0.85\linewidth}{!}{\input{tables/rob_rq4_nocal}}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Exploratory: volume forecast error in lots. Best benchmark chosen on MAE in lots.}\label{tab:level}
+\resizebox{0.9\linewidth}{!}{\input{tables/rob_level}}
+\end{table}
