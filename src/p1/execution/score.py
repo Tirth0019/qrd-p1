@@ -54,3 +54,30 @@ def oracle_capture(summary):
     s = summary.set_index("schedule")["mean_abs_slip_bps"]
     gap = s.get("twap") - s.get("oracle")
     return (s.get("twap") - s.get("forecast")) / gap if gap and gap != 0 else np.nan
+
+
+def paired_pairs(o, pairs, by=("market",), block="day", reps=2000, seed=7, metric="abs_slip_bps"):
+    """A minus B per order for each (A, B) in pairs; 95% CI by resampling blocks of trading days
+    (block = "day") or trading weeks (block = "week")."""
+    o = o.copy()
+    o["abs_slip_bps"] = o["slip_bps"].abs()
+    idx = ORDER_KEY + [b for b in by if b not in ORDER_KEY]
+    w = o.pivot_table(index=idx, columns="schedule", values=metric).reset_index()
+    w["blk"] = pd.to_datetime(w["date"]).dt.to_period("W").astype(str) if block == "week" else w["date"]
+    rng = np.random.default_rng(seed)
+    rows = []
+    for key, g in (w.groupby(list(by)) if by else [((), w)]):
+        for a, b in pairs:
+            if a not in g or b not in g:
+                continue
+            d = (g[a] - g[b]).dropna()
+            dd = d.groupby(g.loc[d.index, "blk"]).agg(["sum", "count"])
+            s, c = dd["sum"].to_numpy(), dd["count"].to_numpy()
+            idx_ = rng.integers(0, len(dd), size=(reps, len(dd)))
+            boot = s[idx_].sum(1) / c[idx_].sum(1)
+            row = {"a": a, "b": b, "block": block, "mean_diff": d.mean(),
+                   "ci_lo": np.percentile(boot, 2.5), "ci_hi": np.percentile(boot, 97.5),
+                   "orders": len(d), "blocks": len(dd)}
+            row.update(dict(zip(by, key if isinstance(key, tuple) else (key,))))
+            rows.append(row)
+    return pd.DataFrame(rows)

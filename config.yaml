@@ -52,3 +52,9 @@ tests:
 rq4:
   break_date: 2025-09-01                 # NIFTY weekly expiry Thursday -> Tuesday
   window_weeks: 12
+
+robustness:                              # exploratory, post-holdout, walk-forward months only (log entry 28 Dec 2026)
+  ridge_alphas: [0.1, 1, 10, 100, 1000]  # chosen on the last month of each training window
+  nocal_drop: [dow, days_to_expiry, expiry_day]   # expiry-calendar features removed for the RQ4 check
+  nocal_months: [2025-05, 2025-06, 2025-07, 2025-08, 2025-09, 2025-10, 2025-11, 2025-12]
+  bootstrap_block: week                  # trading weeks (Mon-Sun) instead of trading days

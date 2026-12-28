@@ -6,13 +6,13 @@ from .config import CFG
 from .features import FEATURES, FLOW_FEATURES
 
 
-def feature_list(ablation=False):
-    return [c for c in FEATURES if not (ablation and c in FLOW_FEATURES)]
+def feature_list(ablation=False, drop=()):
+    return [c for c in FEATURES if not (ablation and c in FLOW_FEATURES) and c not in drop]
 
 
-def fit_predict(fit_rows, valid_rows, test_rows, target, ablation=False):
+def fit_predict(fit_rows, valid_rows, test_rows, target, ablation=False, drop=()):
     p = CFG["lgbm"]
-    feats = feature_list(ablation)
+    feats = feature_list(ablation, drop)
     fit_rows = fit_rows.dropna(subset=[target])
     valid_rows = valid_rows.dropna(subset=[target])
     model = lgb.LGBMRegressor(

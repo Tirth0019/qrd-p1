@@ -243,6 +243,62 @@ if p.exists():
             for _, r in L.iterrows()]
     write("lots", tabular("llllp{7.5cm}", ["Market", "First expiry", "Last expiry", "Lot", "Source"], rows))
 
+# Robustness (exploratory, post-holdout, walk-forward only; change-log entry 28 Dec 2026)
+SCHED.update({"forecast_har": "HAR-driven"})
+p = T / "rob_har_paired.csv"
+if p.exists():
+    pr = pd.read_csv(p)
+    s_ = pd.read_csv(T / "rob_har_summary.csv")
+    rows = []
+    for _, r in pr.sort_values(["market", "a", "b"], key=lambda c: c.map({"NIFTY": 0, "BANKNIFTY": 1}) if c.name == "market" else c).iterrows():
+        rows.append(f"{r['market']} & {SCHED.get(r['a'], r['a'])} $-$ {SCHED.get(r['b'], r['b'])} & {f(r['mean_diff'], 1)} & [{f(r['ci_lo'], 1)}, {f(r['ci_hi'], 1)}] \\\\")
+    write("rob_har", tabular("llrc", ["Market", "Comparison", "Diff. (bps)", "95\\% CI (days)"], rows))
+else:
+    pending("rob_har", "run 14\\_exec\\_har.py")
+
+p = T / "rob_ridge.csv"
+if p.exists():
+    r_ = pd.read_csv(p)
+    rows = [f"{r['market']} & {TG[r['target']]} & {r['h'] * 5} & {f(r['mae_best_baseline'], 3 if r['target'] == 'y_vol' else 1)} & "
+            f"{f(r['mae_ridge'], 3 if r['target'] == 'y_vol' else 1)} & {f(r['mae_lgbm'], 3 if r['target'] == 'y_vol' else 1)} & "
+            f"{f(r['lgbm_vs_ridge_pct'], 1)} & {p_fmt(r['p_holm_lgbm_vs_ridge'])} \\\\" for _, r in r_.iterrows()]
+    write("rob_ridge", tabular("llrrrrrr", ["Market", "Target", "Horizon (min)", "Best baseline", "Ridge", "LightGBM", "LightGBM vs ridge (\\%)", "Holm $p$"], rows))
+else:
+    pending("rob_ridge", "run 15\\_ridge.py")
+
+p = T / "rob_weekly.csv"
+if p.exists():
+    w_ = pd.read_csv(p)
+    rows = [f"{r['market']} & {SCHED.get(r['a'], r['a'])} $-$ {SCHED.get(r['b'], r['b'])} & {f(r['mean_diff'], 1)} & "
+            f"[{f(r['ci_lo_day'], 1)}, {f(r['ci_hi_day'], 1)}] & [{f(r['ci_lo_week'], 1)}, {f(r['ci_hi_week'], 1)}] & {f(r['width_ratio'], 2)} \\\\"
+            for _, r in w_.iterrows()]
+    write("rob_weekly", tabular("llrccr", ["Market", "Comparison", "Diff. (bps)", "95\\% CI, days", "95\\% CI, weeks", "Width ratio"], rows))
+else:
+    pending("rob_weekly", "run 16\\_weekly\\_bootstrap.py")
+
+p = T / "rob_rq4_nocal.csv"
+if p.exists():
+    q = pd.read_csv(p)
+    nm = {"lgbm": "LightGBM", "lgbm_nocal": "LightGBM, no calendar", "har": "HAR"}
+    rows = [f"{r['h'] * 5} & {nm[r['model']]} & {f(r['pre_mean'], 3)} & {f(r['post_first4_mean'], 3)} & {f(r['jump_pct'], 1)} & "
+            f"{'yes' if str(r['degraded']) in ('True', '1') else 'no'} & {'--' if pd.isna(r['weeks_to_recover']) else int(r['weeks_to_recover'])} \\\\"
+            for _, r in q.iterrows()]
+    write("rob_rq4_nocal", tabular("llrrrcr", ["Horizon (min)", "Model", "Pre-break MAE", "First 4 weeks", "Jump (\\%)", "Degraded", "Weeks to recover"], rows))
+else:
+    pending("rob_rq4_nocal", "run 17\\_rq4\\_nocal.py")
+
+p = T / "rob_level.csv"
+if p.exists():
+    L_ = pd.read_csv(p)
+    rows = []
+    for (mkt, h), g in L_.groupby(["market", "h"], sort=False):
+        g = g.set_index("model"); b = g["best_baseline_lots"].iloc[0]
+        rows.append(f"{mkt} & {h * 5} & {f(g['mean_lots'].iloc[0], 0)} & {MODEL[b]} {f(g.loc[b, 'mae_lots'], 0)} & {f(g.loc['lgbm', 'mae_lots'], 0)} & "
+                    f"{f(100 * (1 - g.loc['lgbm', 'mae_lots'] / g.loc[b, 'mae_lots']), 1)} & {f(g.loc['lgbm', 'median_ae_lots'], 0)} \\\\")
+    write("rob_level", tabular("lrrrrrr", ["Market", "Horizon (min)", "Mean lots", "Best baseline MAE", "LightGBM MAE", "Reduction (\\%)", "LightGBM median AE"], rows))
+else:
+    pending("rob_level", "run 18\\_level\\_error.py")
+
 for fig in ("rq1_rel_mae.png", "rq3_paired.png", "rq4_weekly_mae.png", "importance.png"):
     if (F / fig).exists():
         shutil.copy(F / fig, ROOT / "paper" / "figures" / fig)

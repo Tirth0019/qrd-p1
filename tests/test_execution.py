@@ -75,3 +75,12 @@ def test_costs_known_trade():
     assert np.isclose(sell, 7.5 + exch + sebi + 0.18 * (exch + sebi))
     buy = cost_per_lot(r, 100, 75, "buy")
     assert np.isclose(buy, 7500 * 0.003 / 100 + exch + sebi + 0.18 * (exch + sebi))
+
+
+def test_har_schedule_uses_har_forecasts_only():
+    tod = np.ones(75)
+    c = {"tod": tod, "fc": {1: tod * 5, 3: tod * 5, 6: tod * 5},
+         "fc_har": {1: tod, 3: tod, 6: tod}, "real": tod}
+    c["fc_har"][1] = tod.copy(); c["fc_har"][1][0] = 3.0
+    w = weights("forecast_har", c, 0, 2)
+    assert np.isclose(w[0], 3 / 4)          # driven by the HAR arrays, not the LightGBM ones
